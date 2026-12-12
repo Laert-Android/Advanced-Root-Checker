@@ -36,11 +36,8 @@ public final class Lang {
         {"USB config: ", "Konfigurimi USB: "},
         {"Zygisk module: ", "Moduli Zygisk: "},
         {"State: ", "Gjendja: "},
-        {"Knox warranty void: ", "Garancia Knox e anuluar: "},
+        {"Knox warranty void: ", "Garancia Knox është hequr: "},
         {"Knox fuse: ", "Siguresa Knox: "},
-        {"AVB version: ", "Versioni AVB: "},
-        {"MISMATCH (read from disk, bypasses PackageManager) - got ", "PA PËRPUTHJE (lexuar nga disku, anashkalon PackageManager) - u mor "},
-        {"MISMATCH - expected ", "PA PËRPUTHJE - pritej "},
         {"... got ", "... u mor "},
         {"Signature verified (matches ", "Firma u verifikua (përputhet me "},
         {"Verified directly from APK file bytes (matches ", "U verifikua drejtpërdrejt nga bajtet e APK (përputhet me "},
@@ -62,7 +59,7 @@ public final class Lang {
     };
 
     static {
-        SQ.put("Compares the kernel build date against the claimed security patch level. A large gap can indicate a re-flashed or custom kernel, but isn't conclusive on its own - some OEMs legitimately keep older kernel builds.", "Krahason datën e build-it të kernel-it me nivelin e deklaruar të përditësimit të sigurisë. Një hendek i madh mund të tregojë kernel të ri-flashuar ose të personalizuar, por nuk është përfundimtar vetëm - disa prodhues mbajnë legjitimisht kernel më të vjetër.");
+        SQ.put("Compares the kernel build date against the claimed security patch level. A large gap can indicate a re-flashed or custom kernel, but isn't conclusive on its own - some OEMs legitimately keep older kernel builds.", "Krahason datën e build-it të kernel-it me nivelin e deklaruar të përditësimit të sigurisë. Një hendek i madh mund të tregojë kernel të ri-flashuar ose i modifkuar, por nuk është përfundimtar vetëm - disa prodhues mbajnë legjitimisht kernel më të vjetër.");
         SQ.put("Kernel Freshness", "Freskia e Kernel-it");
         SQ.put("Could not read /proc/version", "Nuk u lexua /proc/version");
         SQ.put("No date found in /proc/version", "Nuk u gjet datë në /proc/version");

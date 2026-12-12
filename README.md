@@ -71,7 +71,7 @@ checks are marked High; soft heuristics like the virtualization check
 are marked Low.
 
 Other
-37 root checks, 18 anti-tamper checks total.
+36 root checks, 18 anti-tamper checks total.
 Removed temporary install/signature diagnostics added during v3.4
 debugging.
 
@@ -198,7 +198,7 @@ Native capability check
 - Added ADB Status check
 - Added Developer Options check
 - Added OTA Updates check
-- Total checks increased from 17 to 34
+- Total checks increased from 17 to 36
 
 **Version 2.2**
 - Added Potentially Dangerous Apps detection
@@ -222,7 +222,7 @@ Native capability check
 
 **Version 1.0**
 - Initial release
-  - 34 root detection checks
+  - 36 root detection checks
 
 ---
 
@@ -310,7 +310,7 @@ Native capability check
 
 ### Build on Android with Termux
 
-**Step 1 - Install Termux from F-Droid (not Play Store)**
+**Step 1 - Install Termux from F-Droid (not Play Store) (old method not recommended)**
 
 **Step 2 - Install dependencies:**
 pkg update && pkg upgrade -y
@@ -458,7 +458,7 @@ The repository includes a workflow (`.github/workflows/build.yml`). Every push b
 - [GitHub Releases](https://github.com/Laert-Android/Advanced-Root-Checker/releases)
 - [SourceForge](https://sourceforge.net/projects/advanced-root-checker)
 - [XDA Forums](https://xdaforums.com/t/advanced-root-checker-free-open-source-root-detection-app-no-ads-no-tracking-17-checks.4791052/)
-- [Appteka](https://appteka.store/app/df9r306774)
+- [Appteka](https://appteka.store/app/3acr340527)
 - F-Droid (submission pending)
 
 ## Community
