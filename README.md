@@ -4,7 +4,7 @@ Advanced Root Checker
 ![License: GPL-3.0](https://img.shields.io/badge/License-GPL%203.0-blue.svg)
 
 
-![Version](https://img.shields.io/badge/Version-3.5-teal.svg)
+![Version](https://img.shields.io/badge/Version-3.7-teal.svg)
 
 
 ![Android](https://img.shields.io/badge/Android-4.4%2B-green.svg)
@@ -16,9 +16,32 @@ No internet permission. No ads. No tracking.
 
 ---
 
-## Latest Version: 3.5
+## Latest Version: 3.7
 
 ### Changelog
+
+**Version 3.7**
+
+New Features
+Expanding the Hardware Key Attestation check now shows the TEE status, and
+expanding the Verified Boot check shows the bootloader status. Both come
+from a real Android Key Attestation and show the hardware security level
+(Software, TEE or StrongBox), attestation and KeyMaster/KeyMint versions,
+device lock state, Verified Boot state, security patch levels (system vs
+TEE, vendor and boot), the key origin, Boot Key, VBMeta Hash and the full
+certificate chain. Everything runs offline.
+Added a Settings button at the top with an English/Albanian language
+switch. The choice is remembered.
+Every root check and anti-tamper check can now be expanded with the arrow
+to see the exact result, how the check was done and what it means.
+36 root checks, 18 anti-tamper checks.
+
+**Version 3.6**
+
+Removed the Billing Hijack Check (it added little value in practice).
+
+Other
+36 root checks, 18 anti-tamper checks total.
 
 **Version 3.5**
 
@@ -49,6 +72,8 @@ are marked Low.
 
 Other
 37 root checks, 18 anti-tamper checks total.
+Removed temporary install/signature diagnostics added during v3.4
+debugging.
 
 **Version 3.4**
 
@@ -173,7 +198,7 @@ Native capability check
 - Added ADB Status check
 - Added Developer Options check
 - Added OTA Updates check
-- Total checks increased from 17 to 37
+- Total checks increased from 17 to 34
 
 **Version 2.2**
 - Added Potentially Dangerous Apps detection
@@ -197,7 +222,7 @@ Native capability check
 
 **Version 1.0**
 - Initial release
-  - 37 root detection checks
+  - 34 root detection checks
 
 ---
 
@@ -229,8 +254,11 @@ Native capability check
 
 ## Features
 
-- 37 root detection checks, 18 anti-tamper checks
+- 36 root detection checks, 18 anti-tamper checks
 - Severity levels (Low/Medium/High) on every finding
+- TEE and bootloader details inside the Hardware Key Attestation and Verified Boot checks, from a real Android Key Attestation (hardware security level, boot state, patch levels, certificate chain)
+- Tap any check to see how it was done and the exact result
+- English and Albanian language switch (Settings button)
 - Device Security Info section
 - Importance of Root educational section
 - Material You dark teal design
@@ -254,7 +282,6 @@ Native capability check
 | Root Management Apps | Checks for root manager packages |
 | Potentially Dangerous Apps | Detects Lucky Patcher and similar |
 | Root Cloaking Apps | Detects Shamiko and MagiskHide |
-| Billing Hijack Check | Detects non-Play apps intercepting the in-app purchase intent (Lucky Patcher) |
 | Test Keys | Checks build signing keys |
 | Fingerprint Check | Analyzes build fingerprint |
 | Dangerous Props | Checks system properties |
@@ -281,7 +308,7 @@ Native capability check
 
 ## Build from Source
 
-### Build on Android with Termux (old not recommended) 
+### Build on Android with Termux
 
 **Step 1 - Install Termux from F-Droid (not Play Store)**
 
@@ -410,6 +437,10 @@ app/build/outputs/apk/debug/app-debug.apk
 **Step 8 - Run on a connected device**
 Connect your Android phone via USB with USB debugging enabled, then click the green Run button
 
+### GitHub Actions
+
+The repository includes a workflow (`.github/workflows/build.yml`). Every push builds a debug APK. Pushing a tag such as `v3.7` builds, signs and publishes a release APK. For the signed release, add these repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. Never commit your keystore.
+
 ---
 
 ## Privacy
@@ -427,7 +458,7 @@ Connect your Android phone via USB with USB debugging enabled, then click the gr
 - [GitHub Releases](https://github.com/Laert-Android/Advanced-Root-Checker/releases)
 - [SourceForge](https://sourceforge.net/projects/advanced-root-checker)
 - [XDA Forums](https://xdaforums.com/t/advanced-root-checker-free-open-source-root-detection-app-no-ads-no-tracking-17-checks.4791052/)
-- [Appteka](https://appteka.store/app/618r326108)
+- [Appteka](https://appteka.store/app/df9r306774)
 - F-Droid (submission pending)
 
 ## Community

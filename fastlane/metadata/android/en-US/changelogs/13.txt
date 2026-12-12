@@ -1,0 +1,8 @@
+Advanced Root Checker v3.7
+
+New: expand Hardware Key Attestation and Verified Boot to
+see TEE and bootloader details from a real Key Attestation
+(security level, boot state, patch levels, certificate chain).
+New: tap any check to see how it was done and the exact
+result.
+New: Settings button with English/Albanian language switch.

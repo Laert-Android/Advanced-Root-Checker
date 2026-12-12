@@ -1,28 +1,51 @@
 Categories:
- - Security
+  - Security
 License: GPL-3.0-only
 AuthorName: Laert
 SourceCode: https://github.com/Laert-Android/Advanced-Root-Checker
 IssueTracker: https://github.com/Laert-Android/Advanced-Root-Checker/issues
 
 AutoName: Advanced Root Checker
+Summary: Offline root detection, no ads, no tracking
+Description: |-
+  Advanced Root Checker detects root indicators on your
+  Android device. All 36 root checks plus 18 anti-tamper
+  checks run entirely offline. No internet permission, no
+  ads, no tracking, no analytics.
+
+  Detects su binaries, Magisk, SuperSU, BusyBox, Xposed,
+  dangerous apps, root cloaking apps, dangerous system
+  properties, SELinux status Zygisk detection, Zygisk Modules detection, Magisk Modules count, Magisk DenyList detection, KernelSU detection
+  APatch detection, Play Integrity check, Emulator detection, ADB Status check, Developer Options check, OTA Updates check,
+  mount namespace / Magic Mount analysis, kernel build freshness,
+  and hardware-backed key attestation.
+
+  Expanding the Hardware Key Attestation and Verified Boot
+  checks shows TEE and bootloader details from a real Android
+  Key Attestation (security level, boot state, patch levels and
+  certificate chain). Every check can be expanded to see how it
+  was done and the exact result. Available in English and
+  Albanian.
+
+  Also shows device security info and explains the
+  importance of root access with benefits and risks.
+
+  Built with pure Java, no external libraries.
+
 RepoType: git
 Repo: https://github.com/Laert-Android/Advanced-Root-Checker
-Binaries:
-  - https://github.com/Laert-Android/Advanced-Root-Checker/releases/download/v%v/Advanced.Root.Checker_v%v.apk
-
-Builds:
-  - versionName: '3.5'
-    versionCode: 11
-    commit: v3.5
-    subdir: app
-    gradle: 
-      - yes
 
 AllowedAPKSigningKeys: 177d0b6ac00a4d5dd3fe8269ec86951fcffa134ead8cbb13b6ae227ad03b4078
 
+Builds:
+  - versionName: '3.7'
+    versionCode: 13
+    commit: v3.7
+    subdir: app
+    gradle:
+      - yes
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: '3.5'
-CurrentVersionCode: 11
-
+CurrentVersion: '3.7'
+CurrentVersionCode: 13

@@ -10,10 +10,13 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.animation.AlphaAnimation;
 import android.view.animation.Animation;
@@ -29,6 +32,7 @@ public class RootCheckerActivity extends Activity {
     private LinearLayout resultsLayout;
     private LinearLayout deviceInfoLayout;
     private LinearLayout tamperLayout;
+    private volatile AttestationInfo lastAttestation;
     private LinearLayout historyLayout;
     private TextView summaryTitle;
     private TextView summarySubtitle;
@@ -41,6 +45,7 @@ public class RootCheckerActivity extends Activity {
     private Handler mainHandler;
     private SharedPreferences prefs;
 
+    private static final int MENU_SETTINGS = 1;
     private static final int BG_PRIMARY   = 0xFF0F1923;
     private static final int BG_CARD      = 0xFF1A2733;
     private static final int TEAL_PRIMARY = 0xFF4DB6AC;
@@ -54,6 +59,7 @@ public class RootCheckerActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Lang.init(this);
         mainHandler = new Handler(Looper.getMainLooper());
         prefs = getSharedPreferences("scan_history", Context.MODE_PRIVATE);
         buildUI();
@@ -71,7 +77,7 @@ public class RootCheckerActivity extends Activity {
 
         // Title
         TextView appTitle = new TextView(this);
-        appTitle.setText("Advanced Root Checker");
+        appTitle.setText(Lang.t("Advanced Root Checker"));
         appTitle.setTextSize(22f);
         appTitle.setTextColor(TEAL_PRIMARY);
         appTitle.setTypeface(Typeface.DEFAULT_BOLD);
@@ -79,7 +85,7 @@ public class RootCheckerActivity extends Activity {
         root.addView(appTitle);
 
         TextView appSub = new TextView(this);
-        appSub.setText("No Ads  |  No Tracking  |  Open Source");
+        appSub.setText(Lang.t("No Ads  |  No Tracking  |  Open Source"));
         appSub.setTextSize(11f);
         appSub.setTextColor(TEXT_HINT);
         appSub.setGravity(Gravity.CENTER);
@@ -98,7 +104,7 @@ public class RootCheckerActivity extends Activity {
         setRoundedBg(summaryCard, BG_CARD, 24);
 
         summaryTitle = new TextView(this);
-        summaryTitle.setText("Ready to Scan");
+        summaryTitle.setText(Lang.t("Ready to Scan"));
         summaryTitle.setTextSize(20f);
         summaryTitle.setTextColor(TEXT_PRIMARY);
         summaryTitle.setTypeface(Typeface.DEFAULT_BOLD);
@@ -106,7 +112,7 @@ public class RootCheckerActivity extends Activity {
         summaryCard.addView(summaryTitle);
 
         summarySubtitle = new TextView(this);
-        summarySubtitle.setText("Tap SCAN FOR ROOT to check your device");
+        summarySubtitle.setText(Lang.t("Tap SCAN FOR ROOT to check your device"));
         summarySubtitle.setTextSize(12f);
         summarySubtitle.setTextColor(TEXT_SEC);
         summarySubtitle.setGravity(Gravity.CENTER);
@@ -131,7 +137,7 @@ public class RootCheckerActivity extends Activity {
         progressContainer.setVisibility(View.GONE);
 
         progressText = new TextView(this);
-        progressText.setText("Scanning... 0%");
+        progressText.setText(Lang.t("Scanning... 0%"));
         progressText.setTextSize(12f);
         progressText.setTextColor(TEAL_PRIMARY);
         progressText.setGravity(Gravity.CENTER);
@@ -150,7 +156,7 @@ public class RootCheckerActivity extends Activity {
 
         // Scan button
         scanButton = new Button(this);
-        scanButton.setText("SCAN FOR ROOT");
+        scanButton.setText(Lang.t("SCAN FOR ROOT"));
         scanButton.setTextColor(BG_PRIMARY);
         scanButton.setTextSize(14f);
         scanButton.setTypeface(Typeface.DEFAULT_BOLD);
@@ -168,7 +174,7 @@ public class RootCheckerActivity extends Activity {
         });
 
         // Scan history section
-        root.addView(makeDivider("SCAN HISTORY"));
+        root.addView(makeDivider(Lang.t("SCAN HISTORY")));
         root.addView(spacer(12));
         historyLayout = new LinearLayout(this);
         historyLayout.setOrientation(LinearLayout.VERTICAL);
@@ -177,11 +183,11 @@ public class RootCheckerActivity extends Activity {
         root.addView(spacer(24));
 
         // Check results section
-        root.addView(makeDivider("CHECK RESULTS"));
+        root.addView(makeDivider(Lang.t("CHECK RESULTS")));
         root.addView(spacer(8));
 
         TextView tapHint = new TextView(this);
-        tapHint.setText("Tap any result to learn more");
+        tapHint.setText(Lang.t("Tap any result to see how it was checked and the exact result"));
         tapHint.setTextSize(11f);
         tapHint.setTextColor(TEXT_HINT);
         tapHint.setGravity(Gravity.CENTER);
@@ -192,7 +198,7 @@ public class RootCheckerActivity extends Activity {
         resultsLayout.setOrientation(LinearLayout.VERTICAL);
 
         TextView emptyHint = new TextView(this);
-        emptyHint.setText("No results yet. Run a scan to see details.");
+        emptyHint.setText(Lang.t("No results yet. Run a scan to see details."));
         emptyHint.setTextColor(TEXT_HINT);
         emptyHint.setTextSize(12f);
         emptyHint.setGravity(Gravity.CENTER);
@@ -202,12 +208,13 @@ public class RootCheckerActivity extends Activity {
         root.addView(spacer(24));
 
         // Anti-tamper section
-        root.addView(makeDivider("ANTI-TAMPER CHECKS"));
+        root.addView(makeDivider(Lang.t("ANTI-TAMPER CHECKS")));
         root.addView(spacer(12));
 
 // Show anti tamper hint
         TextView tamperHint = new TextView(this);
-        tamperHint.setText("Checks if this app is being hooked or modified");
+        tamperHint.setText(Lang.t("Checks if this app is being hooked or modified") + "\n"
+            + Lang.t("Tap a check to see how it was done and the exact result"));
         tamperHint.setTextSize(11f);
         tamperHint.setTextColor(TEXT_HINT);
         tamperHint.setGravity(Gravity.CENTER);
@@ -217,26 +224,31 @@ public class RootCheckerActivity extends Activity {
         tamperLayout = new LinearLayout(this);
         tamperLayout.setOrientation(LinearLayout.VERTICAL);
         root.addView(tamperLayout);
-        addLoadingRow(tamperLayout, "Running anti-tamper checks…");
+        addLoadingRow(tamperLayout, Lang.t("Running anti-tamper checks…"));
 
         // Device security info section
-        root.addView(makeDivider("DEVICE SECURITY INFO"));
+        root.addView(makeDivider(Lang.t("DEVICE SECURITY INFO")));
         root.addView(spacer(12));
         deviceInfoLayout = new LinearLayout(this);
         deviceInfoLayout.setOrientation(LinearLayout.VERTICAL);
         root.addView(deviceInfoLayout);
-        addLoadingRow(deviceInfoLayout, "Reading device info…");
+        addLoadingRow(deviceInfoLayout, Lang.t("Reading device info…"));
         root.addView(spacer(24));
 
         // Importance of root section
-        root.addView(makeDivider("IMPORTANCE OF ROOT"));
+        root.addView(makeDivider(Lang.t("IMPORTANCE OF ROOT")));
         root.addView(spacer(12));
         root.addView(buildImportanceSection());
         root.addView(spacer(24));
 
         // Footer
         TextView footer = new TextView(this);
-        footer.setText("All checks run locally. No data sent anywhere.\nv3.5");
+        String versionName = "";
+        try {
+            versionName = getPackageManager()
+                .getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception ignored) {}
+        footer.setText(Lang.t("All checks run locally. No data sent anywhere.") + "\nv" + versionName);
         footer.setTextColor(TEXT_HINT);
         footer.setTextSize(10f);
         footer.setGravity(Gravity.CENTER);
@@ -254,7 +266,7 @@ public class RootCheckerActivity extends Activity {
 
         if (h1.isEmpty() && h2.isEmpty() && h3.isEmpty()) {
             TextView empty = new TextView(this);
-            empty.setText("No previous scans yet.");
+            empty.setText(Lang.t("No previous scans yet."));
             empty.setTextColor(TEXT_HINT);
             empty.setTextSize(12f);
             empty.setGravity(Gravity.CENTER);
@@ -275,7 +287,7 @@ public class RootCheckerActivity extends Activity {
         setRoundedBg(row, BG_CARD, 12);
 
         TextView text = new TextView(this);
-        text.setText(entry);
+        text.setText(Lang.t(entry));
         text.setTextColor(TEXT_SEC);
         text.setTextSize(12f);
         row.addView(text);
@@ -323,22 +335,22 @@ public class RootCheckerActivity extends Activity {
         inner.addView(textArea, taLp);
 
         TextView bannerTitle = new TextView(this);
-        bannerTitle.setText("Android Freedom at Risk!");
+        bannerTitle.setText(Lang.t("Android Freedom at Risk!"));
         bannerTitle.setTextSize(13f);
         bannerTitle.setTextColor(ORANGE_WARN);
         bannerTitle.setTypeface(Typeface.DEFAULT_BOLD);
         textArea.addView(bannerTitle);
 
         TextView bannerMsg = new TextView(this);
-        bannerMsg.setText("Android is becoming a locked-down platform. " +
-            "Sideloading and open source apps are under threat.");
+        bannerMsg.setText(Lang.t("Android is becoming a locked-down platform. " +
+            "Sideloading and open source apps are under threat."));
         bannerMsg.setTextSize(11f);
         bannerMsg.setTextColor(TEXT_SEC);
         bannerMsg.setPadding(0, dp(4), 0, dp(8));
         textArea.addView(bannerMsg);
 
         TextView learnMore = new TextView(this);
-        learnMore.setText("Learn more and take action \u2192");
+        learnMore.setText(Lang.t("Learn more and take action \u2192"));
         learnMore.setTextSize(11f);
         learnMore.setTextColor(TEAL_PRIMARY);
         learnMore.setTypeface(Typeface.DEFAULT_BOLD);
@@ -408,13 +420,13 @@ public class RootCheckerActivity extends Activity {
         titleRow.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView dot = new TextView(this);
-        dot.setText("\u25cf  ");
+        dot.setText(Lang.t("\u25cf  "));
         dot.setTextColor(accentColor);
         dot.setTextSize(12f);
         titleRow.addView(dot);
 
         TextView titleView = new TextView(this);
-        titleView.setText(title);
+        titleView.setText(Lang.t(title));
         titleView.setTextColor(accentColor);
         titleView.setTextSize(14f);
         titleView.setTypeface(Typeface.DEFAULT_BOLD);
@@ -429,7 +441,7 @@ public class RootCheckerActivity extends Activity {
         card.addView(div, divLp);
 
         TextView contentView = new TextView(this);
-        contentView.setText(content);
+        contentView.setText(Lang.t(content));
         contentView.setTextColor(TEXT_SEC);
         contentView.setTextSize(12f);
         contentView.setLineSpacing(dp(3), 1f);
@@ -484,7 +496,7 @@ public class RootCheckerActivity extends Activity {
         setRoundedBg(card, BG_CARD, 14);
 
         TextView dot = new TextView(this);
-        dot.setText(" \u25cf ");
+        dot.setText(Lang.t(" \u25cf "));
         dot.setTextSize(10f);
         dot.setTextColor(item.isWarning ? ORANGE_WARN : TEAL_PRIMARY);
         card.addView(dot);
@@ -496,14 +508,14 @@ public class RootCheckerActivity extends Activity {
         card.addView(info, infoLp);
 
         TextView label = new TextView(this);
-        label.setText(item.label);
+        label.setText(Lang.t(item.label));
         label.setTextColor(TEXT_HINT);
         label.setTextSize(10f);
         label.setTypeface(Typeface.DEFAULT_BOLD);
         info.addView(label);
 
         TextView value = new TextView(this);
-        value.setText(item.value);
+        value.setText(Lang.t(item.value));
         value.setTextColor(item.isWarning ? ORANGE_WARN : TEXT_PRIMARY);
         value.setTextSize(12f);
         info.addView(value);
@@ -543,19 +555,20 @@ public class RootCheckerActivity extends Activity {
     private void startScan() {
         scanButton.setEnabled(false);
         setRoundedBg(scanButton, TEXT_HINT, 50);
-        scanButton.setText("SCANNING...");
+        scanButton.setText(Lang.t("SCANNING..."));
         resultsLayout.removeAllViews();
         progressContainer.setVisibility(View.VISIBLE);
         progressBar.setProgress(0);
         setRoundedBg(summaryCard, BG_CARD, 24);
-        summaryTitle.setText("Scanning...");
+        summaryTitle.setText(Lang.t("Scanning..."));
         summaryTitle.setTextColor(TEAL_PRIMARY);
-        summarySubtitle.setText("Running all checks on your device");
+        summarySubtitle.setText(Lang.t("Running all checks on your device"));
         summarySubtitle.setTextColor(TEXT_SEC);
         scoreText.setText("");
 
         Thread t = new Thread(new Runnable() {
             public void run() {
+                lastAttestation = AttestationInfo.collect();
                 RootDetector detector = new RootDetector(RootCheckerActivity.this);
                 final RootDetector.CheckResult[] checks = detector.runAllChecks();
                 final int total = checks.length;
@@ -570,7 +583,7 @@ public class RootCheckerActivity extends Activity {
                     mainHandler.post(new Runnable() {
                         public void run() {
                             progressBar.setProgress(progress);
-                            progressText.setText("Scanning... "+progress+"%  ("+idx+"/"+total+")");
+                            progressText.setText(Lang.f("Scanning... %d%%  (%d/%d)", progress, idx, total));
                             addResultRow(check);
                         }
                     });
@@ -584,7 +597,7 @@ public class RootCheckerActivity extends Activity {
                         progressContainer.setVisibility(View.GONE);
                         scanButton.setEnabled(true);
                         setRoundedBg(scanButton, TEAL_PRIMARY, 50);
-                        scanButton.setText("SCAN AGAIN");
+                        scanButton.setText(Lang.t("SCAN AGAIN"));
                         updateSummary(detected, total, score);
                         saveHistory(detected, total, score);
                         loadHistory();
@@ -600,10 +613,9 @@ public class RootCheckerActivity extends Activity {
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setPadding(dp(16), dp(12), dp(16), dp(12));
         card.setGravity(Gravity.CENTER_VERTICAL);
-        setRoundedBg(card, BG_CARD, 14);
 
         TextView pill = new TextView(this);
-        pill.setText(check.detected ? " FAIL " : " PASS ");
+        pill.setText(" " + Lang.t(check.detected ? "FAIL" : "PASS") + " ");
         pill.setTextSize(9f);
         pill.setTypeface(Typeface.DEFAULT_BOLD);
         pill.setTextColor(Color.WHITE);
@@ -628,7 +640,7 @@ public class RootCheckerActivity extends Activity {
         info.addView(nameRow);
 
         TextView name = new TextView(this);
-        name.setText(check.name);
+        name.setText(Lang.t(check.name));
         name.setTextColor(TEXT_PRIMARY);
         name.setTextSize(13f);
         name.setTypeface(Typeface.DEFAULT_BOLD);
@@ -636,7 +648,7 @@ public class RootCheckerActivity extends Activity {
 
         if (check.detected && check.severity != Severity.INFO) {
             TextView sevBadge = new TextView(this);
-            sevBadge.setText(" " + check.severity.name() + " ");
+            sevBadge.setText(" " + Lang.t(check.severity.name()) + " ");
             sevBadge.setTextSize(8f);
             sevBadge.setTypeface(Typeface.DEFAULT_BOLD);
             sevBadge.setTextColor(Color.WHITE);
@@ -649,36 +661,47 @@ public class RootCheckerActivity extends Activity {
         }
 
         TextView detail = new TextView(this);
-        detail.setText(check.detail);
+        detail.setText(Lang.t(check.detail));
         detail.setTextColor(TEXT_SEC);
         detail.setTextSize(11f);
         info.addView(detail);
 
-        // Info icon for explanation
-        TextView infoIcon = new TextView(this);
-        infoIcon.setText(" ? ");
-        infoIcon.setTextSize(12f);
-        infoIcon.setTextColor(TEAL_PRIMARY);
-        infoIcon.setTypeface(Typeface.DEFAULT_BOLD);
-        card.addView(infoIcon);
+        final TextView chevron = new TextView(this);
+        chevron.setText("\u25BE");
+        chevron.setTextColor(TEXT_SEC);
+        chevron.setTextSize(18f);
+        chevron.setPadding(dp(6), 0, 0, 0);
+        card.addView(chevron);
 
-        // Click to show explanation
+        final LinearLayout body = buildCheckBody(check.name, check.detail,
+            check.explanation, check.detected, check.severity, RED_FAIL);
+        body.setVisibility(View.GONE);
+
+        LinearLayout wrapper = new LinearLayout(this);
+        wrapper.setOrientation(LinearLayout.VERTICAL);
+        setRoundedBg(wrapper, BG_CARD, 14);
+        wrapper.addView(card);
+        wrapper.addView(body);
+
         card.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                showExplanation(check);
+                boolean open = body.getVisibility() == View.VISIBLE;
+                body.setVisibility(open ? View.GONE : View.VISIBLE);
+                chevron.setText(open ? "\u25BE" : "\u25B4");
             }
         });
 
         AlphaAnimation anim = new AlphaAnimation(0f, 1f);
         anim.setDuration(200);
-        card.startAnimation(anim);
+        wrapper.startAnimation(anim);
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.setMargins(0, 0, 0, dp(8));
-        resultsLayout.addView(card, lp);
+        resultsLayout.addView(wrapper, lp);
     }
+
 
     private int severityColor(Severity s) {
         switch (s) {
@@ -689,15 +712,51 @@ public class RootCheckerActivity extends Activity {
         }
     }
 
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        MenuItem item = menu.add(0, MENU_SETTINGS, 0, Lang.t("Settings"));
+        item.setIcon(android.R.drawable.ic_menu_preferences);
+        item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == MENU_SETTINGS) {
+            showSettingsDialog();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    private void showSettingsDialog() {
+        final String[] languages = {"English", "Shqip"};
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle(Lang.t("Settings") + " - " + Lang.t("Language"));
+        builder.setSingleChoiceItems(languages, Lang.isSq() ? 1 : 0,
+            new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface dialog, int which) {
+                    boolean albanian = (which == 1);
+                    dialog.dismiss();
+                    if (albanian != Lang.isSq()) {
+                        Lang.set(RootCheckerActivity.this, albanian);
+                        recreate();
+                    }
+                }
+            });
+        builder.setNegativeButton(Lang.t("Close"), null);
+        builder.show();
+    }
+
     private void showExplanation(RootDetector.CheckResult check) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(check.name);
+        builder.setTitle(Lang.t(check.name));
         builder.setMessage(
-            "Status: " + (check.detected ? "DETECTED" : "NOT DETECTED") + "\n\n" +
-            "Detail: " + check.detail + "\n\n" +
-            "What this means:\n" + check.explanation
+            Lang.t("Status: ") + Lang.t(check.detected ? "DETECTED" : "NOT DETECTED") + "\n\n" +
+            Lang.t("Detail: ") + Lang.t(check.detail) + "\n\n" +
+            Lang.t("What this means:\n") + Lang.t(check.explanation)
         );
-        builder.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+        builder.setPositiveButton(Lang.t("OK"), new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface dialog, int which) {
                 dialog.dismiss();
             }
@@ -717,23 +776,23 @@ public class RootCheckerActivity extends Activity {
 
         if (detected == 0) {
             setRoundedBg(summaryCard, 0xFF0D2B1A, 24);
-            summaryTitle.setText("Device is Clean");
+            summaryTitle.setText(Lang.t("Device is Clean"));
             summaryTitle.setTextColor(GREEN_PASS);
-            summarySubtitle.setText("All "+total+" checks passed");
+            summarySubtitle.setText(Lang.f("All %d checks passed", total));
             summarySubtitle.setTextColor(0xFF81C784);
             scoreText.setTextColor(GREEN_PASS);
         } else if (detected <= 3) {
             setRoundedBg(summaryCard, 0xFF2B1F0D, 24);
-            summaryTitle.setText("Possible Root");
+            summaryTitle.setText(Lang.t("Possible Root"));
             summaryTitle.setTextColor(ORANGE_WARN);
-            summarySubtitle.setText(detected+" of "+total+" checks flagged");
+            summarySubtitle.setText(Lang.f("%d of %d checks flagged", detected, total));
             summarySubtitle.setTextColor(0xFFFFCC80);
             scoreText.setTextColor(ORANGE_WARN);
         } else {
             setRoundedBg(summaryCard, 0xFF2B0D0D, 24);
-            summaryTitle.setText("Root Detected!");
+            summaryTitle.setText(Lang.t("Root Detected!"));
             summaryTitle.setTextColor(RED_FAIL);
-            summarySubtitle.setText(detected+" of "+total+" checks flagged");
+            summarySubtitle.setText(Lang.f("%d of %d checks flagged", detected, total));
             summarySubtitle.setTextColor(0xFFEF9A9A);
             scoreText.setTextColor(RED_FAIL);
         }
@@ -742,26 +801,26 @@ public class RootCheckerActivity extends Activity {
     @Override
     public void onBackPressed() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("Thanks for using Advanced Root Checker!");
-        builder.setMessage(
+        builder.setTitle(Lang.t("Thanks for using Advanced Root Checker!"));
+        builder.setMessage(Lang.t(
             "If you like this app please share my " +
             "GitHub project with your friends and family!\n\n" +
             "github.com/Laert-Android/Advanced-Root-Checker\n\n" +
-            "Have a good day!");
-        builder.setPositiveButton("Share", new DialogInterface.OnClickListener() {
+            "Have a good day!"));
+        builder.setPositiveButton(Lang.t("Share"), new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface dialog, int which) {
                 Intent shareIntent = new Intent(Intent.ACTION_SEND);
                 shareIntent.setType("text/plain");
                 shareIntent.putExtra(Intent.EXTRA_SUBJECT, "Advanced Root Checker");
-                shareIntent.putExtra(Intent.EXTRA_TEXT,
+                shareIntent.putExtra(Intent.EXTRA_TEXT, Lang.t(
                     "Check out Advanced Root Checker - free open source " +
                     "root detection app for Android!\n\n" +
                     "https://github.com/Laert-Android/Advanced-Root-Checker\n\n" +
-                    "No ads. No tracking. Fully open source!");
-                startActivity(Intent.createChooser(shareIntent, "Share via"));
+                    "No ads. No tracking. Fully open source!"));
+                startActivity(Intent.createChooser(shareIntent, Lang.t("Share via")));
             }
         });
-        builder.setNegativeButton("Close App", new DialogInterface.OnClickListener() {
+        builder.setNegativeButton(Lang.t("Close App"), new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface dialog, int which) {
                 dialog.dismiss();
                 finish();
@@ -788,16 +847,414 @@ public class RootCheckerActivity extends Activity {
         return (int)(val * getResources().getDisplayMetrics().density);
     }
 
+    // TEE & Bootloader status (Android Key Attestation)
+    private static final int ST_OK = 0;
+    private static final int ST_WARN = 1;
+    private static final int ST_FAIL = 2;
+    private static final int BG_SECTION = 0xFF121C26;
+    private static final int BG_CHIP = 0xFF26343F;
+
+    private int statusColor(int st) {
+        return st == ST_OK ? GREEN_PASS : (st == ST_WARN ? ORANGE_WARN : RED_FAIL);
+    }
+
+    private void fillTeeBody(LinearLayout body, AttestationInfo a) {
+        int level = a.attestationSecurityLevel;
+        int status;
+        String subtitle;
+        if (!a.chainSignaturesValid) {
+            status = ST_FAIL;
+            subtitle = Lang.t("Certificate chain invalid");
+        } else if (level == AttestationInfo.LEVEL_STRONGBOX) {
+            status = ST_OK;
+            subtitle = Lang.t("StrongBox protected");
+        } else if (level == AttestationInfo.LEVEL_TEE) {
+            status = ST_OK;
+            subtitle = Lang.t("TEE protected");
+        } else {
+            status = ST_WARN;
+            subtitle = Lang.t("Software only (no secure hardware)");
+        }
+
+        LinearLayout head = newSection(body, Lang.t("TEE Status"));
+        addKv(head, Lang.t("Status"), subtitle, statusColor(status));
+
+        LinearLayout lvl = newSection(body, Lang.t("Hardware Security Level"));
+        addChips(lvl, new String[]{Lang.t("Software"), "TEE", "StrongBox"},
+                (level >= 0 && level <= 2) ? level : -1, statusColor(status));
+
+        LinearLayout ov = newSection(body, Lang.t("Overview"));
+        if (level == AttestationInfo.LEVEL_STRONGBOX) {
+            addParagraph(ov, Lang.t("Your device has a StrongBox secure element (dedicated security chip)."));
+        } else if (level == AttestationInfo.LEVEL_TEE) {
+            addParagraph(ov, Lang.t("Your device has TEE (Trusted Execution Environment) support."));
+        } else {
+            addParagraph(ov, Lang.t("The attestation was produced by software, not by secure hardware. This is typical for emulators and some custom ROMs."));
+        }
+        if (level >= AttestationInfo.LEVEL_TEE) {
+            addCheckLine(ov, Lang.t("Hardware-isolated secure processing"), true);
+            addCheckLine(ov, Lang.t("Protected key storage"), a.hardwareBacked);
+            addCheckLine(ov, Lang.t("Secure cryptographic operations"), true);
+        }
+
+        LinearLayout det = newSection(body, Lang.t("Attestation Details"));
+        addKv(det, Lang.t("Attestation Version"), String.valueOf(a.attestationVersion), TEXT_PRIMARY);
+        addKv(det, Lang.t("KeyMaster/KeyMint Version"), String.valueOf(a.keymasterVersion), TEXT_PRIMARY);
+        addKv(det, Lang.t("Security Level"), levelName(a.attestationSecurityLevel),
+                level >= 1 ? GREEN_PASS : ORANGE_WARN);
+        addKv(det, Lang.t("KeyMaster Security Level"), levelName(a.keymasterSecurityLevel),
+                a.keymasterSecurityLevel >= 1 ? GREEN_PASS : ORANGE_WARN);
+        if (a.hasRootOfTrust) {
+            addKv(det, Lang.t("Device Locked"), a.deviceLocked ? Lang.t("Yes") : Lang.t("No"),
+                    a.deviceLocked ? GREEN_PASS : RED_FAIL);
+            addKv(det, Lang.t("Verified Boot State"), bootStateName(a.verifiedBootState),
+                    a.verifiedBootState == AttestationInfo.BOOT_VERIFIED ? GREEN_PASS : RED_FAIL);
+        } else {
+            addKv(det, Lang.t("Root of Trust"), Lang.t("Not reported"), ORANGE_WARN);
+        }
+
+        // Security patch levels
+        String sysPatch = Build.VERSION.SECURITY_PATCH == null ? "" : Build.VERSION.SECURITY_PATCH;
+        int sys6 = -1;
+        try {
+            if (sysPatch.length() >= 7) {
+                sys6 = Integer.parseInt(sysPatch.substring(0, 4) + sysPatch.substring(5, 7));
+            }
+        } catch (Exception ignored) {}
+        int patchStatus;
+        String patchLabel;
+        if (a.osPatchLevel <= 0 || sys6 < 0) {
+            patchStatus = ST_WARN;
+            patchLabel = Lang.t("Not available");
+        } else if (a.osPatchLevel == sys6) {
+            patchStatus = ST_OK;
+            patchLabel = Lang.t("Synchronized");
+        } else {
+            patchStatus = ST_FAIL;
+            patchLabel = Lang.t("Mismatch");
+        }
+        LinearLayout patch = newSection(body, Lang.t("Security Patch Levels"));
+        addKv(patch, Lang.t("Status"), patchLabel, statusColor(patchStatus));
+        addKv(patch, Lang.t("System"), sysPatch.isEmpty() ? Lang.t("Not available") : sysPatch, TEXT_PRIMARY);
+        addKv(patch, "TEE", fmtPatch6(a.osPatchLevel), TEXT_PRIMARY);
+        addKv(patch, Lang.t("Vendor"), fmtPatch8(a.vendorPatchLevel), TEXT_PRIMARY);
+        addKv(patch, Lang.t("Boot"), fmtPatch8(a.bootPatchLevel), TEXT_PRIMARY);
+        if (patchStatus == ST_FAIL) {
+            addParagraph(patch, Lang.t("The patch level shown by Android differs from the one reported by the secure hardware. This can happen when the system patch date has been spoofed."));
+        }
+
+        addCertificateChain(body, a);
+        addHowItWorks(body);
+    }
+
+    private void fillBootloaderBody(LinearLayout body, AttestationInfo a) {
+        int status;
+        String subtitle;
+        int chipIndex;
+        if (!a.hasRootOfTrust) {
+            status = ST_WARN;
+            subtitle = Lang.t("Not reported");
+            chipIndex = -1;
+        } else if (a.verifiedBootState == AttestationInfo.BOOT_FAILED) {
+            status = ST_FAIL;
+            subtitle = Lang.t("Verification failed");
+            chipIndex = 0;
+        } else if (!a.deviceLocked) {
+            status = ST_FAIL;
+            subtitle = Lang.t("Unlocked");
+            chipIndex = 1;
+        } else if (a.verifiedBootState == AttestationInfo.BOOT_SELF_SIGNED) {
+            status = ST_WARN;
+            subtitle = Lang.t("Locked with a custom key (self-signed)");
+            chipIndex = 2;
+        } else if (a.verifiedBootState == AttestationInfo.BOOT_VERIFIED) {
+            status = ST_OK;
+            subtitle = Lang.t("Locked & Verified");
+            chipIndex = 3;
+        } else {
+            status = ST_FAIL;
+            subtitle = Lang.t("Locked but not verified");
+            chipIndex = 0;
+        }
+
+        LinearLayout head = newSection(body, Lang.t("Bootloader Status"));
+        addKv(head, Lang.t("Status"), subtitle, statusColor(status));
+
+        LinearLayout vb = newSection(body, Lang.t("Verified Boot State"));
+        addChips(vb, new String[]{Lang.t("Failed"), Lang.t("Unlocked"),
+                Lang.t("Self-signed"), Lang.t("Locked & Verified")}, chipIndex, statusColor(status));
+
+        LinearLayout ds = newSection(body, Lang.t("Device State"));
+        if (a.hasRootOfTrust) {
+            addCheckKv(ds, "deviceLocked", a.deviceLocked ? "true" : "false", a.deviceLocked);
+            addCheckKv(ds, "verifiedBootState", bootStateName(a.verifiedBootState),
+                    a.verifiedBootState == AttestationInfo.BOOT_VERIFIED);
+        } else {
+            addKv(ds, Lang.t("Root of Trust"), Lang.t("Not reported"), ORANGE_WARN);
+        }
+        addCheckKv(ds, "hardwareBacked", a.hardwareBacked ? Lang.t("Yes") : Lang.t("No"), a.hardwareBacked);
+
+        boolean verified = a.hasRootOfTrust && a.verifiedBootState == AttestationInfo.BOOT_VERIFIED;
+        boolean trust = a.attestationSecurityLevel >= 1 && a.chainSignaturesValid && a.hardwareBacked;
+        LinearLayout ss = newSection(body, Lang.t("Security Status"));
+        addCheckLine(ss, Lang.t("Full hardware chain of trust"), trust);
+        addCheckLine(ss, Lang.t("Boot images cryptographically verified"), verified);
+        addCheckLine(ss, Lang.t("System integrity protected"), verified && a.deviceLocked);
+
+        LinearLayout ka = newSection(body, Lang.t("Key Attestation"));
+        addKv(ka, Lang.t("Certificate Chain"),
+                a.chainSignaturesValid ? Lang.t("Signatures verified") : Lang.t("Signatures invalid"),
+                a.chainSignaturesValid ? GREEN_PASS : RED_FAIL);
+        addKv(ka, Lang.t("Security Level"), levelName(a.attestationSecurityLevel),
+                a.attestationSecurityLevel >= 1 ? GREEN_PASS : ORANGE_WARN);
+        addKv(ka, Lang.t("Attestation Version"), attestVersionName(a.attestationVersion), TEXT_PRIMARY);
+        addKv(ka, Lang.t("Keymaster Version"), String.valueOf(a.keymasterVersion), TEXT_PRIMARY);
+        addKv(ka, Lang.t("Android Version"), androidVersionName(a.osVersion), TEXT_PRIMARY);
+        addKv(ka, Lang.t("Security Patch"), fmtPatch6(a.osPatchLevel), TEXT_PRIMARY);
+        addKv(ka, Lang.t("Vendor Patch"), fmtPatch8(a.vendorPatchLevel), TEXT_PRIMARY);
+        addKv(ka, Lang.t("Key Origin"), originName(a.origin), TEXT_PRIMARY);
+        addHashRow(ka, Lang.t("Boot Key"), AttestationInfo.hex(a.verifiedBootKey));
+        addHashRow(ka, Lang.t("VBMeta Hash"), AttestationInfo.hex(a.verifiedBootHash));
+
+        addHowItWorks(body);
+    }
+
+    private void addCertificateChain(LinearLayout body, AttestationInfo a) {
+        if (a.chain.isEmpty()) return;
+        final LinearLayout chainBody = new LinearLayout(this);
+        chainBody.setOrientation(LinearLayout.VERTICAL);
+        chainBody.setVisibility(View.GONE);
+        for (int i = 0; i < a.chain.size(); i++) {
+            AttestationInfo.CertInfo c = a.chain.get(i);
+            LinearLayout entry = new LinearLayout(this);
+            entry.setOrientation(LinearLayout.VERTICAL);
+            entry.setPadding(dp(12), dp(10), dp(12), dp(10));
+            setRoundedBg(entry, BG_SECTION, 10);
+            TextView head = new TextView(this);
+            head.setText("#" + (i + 1) + (i == a.chain.size() - 1 ? "  (" + Lang.t("Root") + ")" : ""));
+            head.setTextColor(TEAL_PRIMARY);
+            head.setTextSize(12f);
+            head.setTypeface(Typeface.DEFAULT_BOLD);
+            entry.addView(head);
+            addKv(entry, Lang.t("Subject"), cnOf(c.subject), TEXT_PRIMARY);
+            addKv(entry, Lang.t("Issuer"), cnOf(c.issuer), TEXT_PRIMARY);
+            addKv(entry, Lang.t("Valid"), c.validFrom + " \u2192 " + c.validTo, TEXT_PRIMARY);
+            addHashRow(entry, "SHA-256", c.sha256);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.setMargins(0, dp(8), 0, 0);
+            chainBody.addView(entry, lp);
+        }
+
+        final TextView toggle = new TextView(this);
+        final String label = Lang.t("View Certificate Chain") + " (" + a.chain.size() + ")";
+        toggle.setText(label + "  \u25BE");
+        toggle.setTextColor(TEXT_PRIMARY);
+        toggle.setTextSize(13f);
+        toggle.setGravity(Gravity.CENTER);
+        toggle.setPadding(dp(12), dp(12), dp(12), dp(12));
+        setRoundedBg(toggle, 0xFF2A3B4A, 12);
+        toggle.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean open = chainBody.getVisibility() == View.VISIBLE;
+                chainBody.setVisibility(open ? View.GONE : View.VISIBLE);
+                toggle.setText(label + (open ? "  \u25BE" : "  \u25B4"));
+            }
+        });
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        tlp.setMargins(0, dp(8), 0, 0);
+        body.addView(toggle, tlp);
+        body.addView(chainBody);
+    }
+
+    private void addHowItWorks(LinearLayout body) {
+        LinearLayout how = newSection(body, Lang.t("How this check works"));
+        addParagraph(how, Lang.t("The app asks the Android Keystore to generate a new key together with a random 32-byte attestation challenge. The secure hardware signs a certificate chain that describes the key and the device. The app reads the attestation data from the first certificate, checks that every certificate in the chain is signed by the next one, and shows the exact values reported. Everything happens on your device and nothing is sent anywhere."));
+        addParagraph(how, Lang.t("The boot state and lock state come from the root of trust reported by the secure hardware, not by Android itself, so root-hiding tools have a much harder time faking them."));
+        addParagraph(how, Lang.t("Limits: the root certificate is not compared with Google's published roots and revoked keys cannot be detected offline, so a device using a leaked or modified attestation key could still look clean."));
+    }
+
+    private LinearLayout newSection(LinearLayout body, String title) {
+        LinearLayout sec = new LinearLayout(this);
+        sec.setOrientation(LinearLayout.VERTICAL);
+        sec.setPadding(dp(14), dp(12), dp(14), dp(12));
+        setRoundedBg(sec, BG_SECTION, 14);
+        TextView t = new TextView(this);
+        t.setText(title);
+        t.setTextColor(TEAL_PRIMARY);
+        t.setTextSize(13f);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setPadding(0, 0, 0, dp(6));
+        sec.addView(t);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, dp(8), 0, 0);
+        body.addView(sec, lp);
+        return sec;
+    }
+
+    private TextView addKv(LinearLayout parent, String label, String value, int valueColor) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, dp(4), 0, dp(4));
+        TextView l = new TextView(this);
+        l.setText(label);
+        l.setTextColor(TEXT_SEC);
+        l.setTextSize(12f);
+        row.addView(l, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        TextView v = new TextView(this);
+        v.setText(value);
+        v.setTextColor(valueColor);
+        v.setTextSize(12f);
+        v.setTypeface(Typeface.DEFAULT_BOLD);
+        v.setGravity(Gravity.END);
+        row.addView(v, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.2f));
+        parent.addView(row);
+        return v;
+    }
+
+    private void addCheckKv(LinearLayout parent, String label, String value, boolean ok) {
+        addKv(parent, (ok ? "\u2713  " : "\u2715  ") + label, value, ok ? GREEN_PASS : RED_FAIL);
+    }
+
+    private void addCheckLine(LinearLayout parent, String text, boolean ok) {
+        TextView tv = new TextView(this);
+        tv.setText((ok ? "\u2713  " : "\u2715  ") + text);
+        tv.setTextColor(ok ? GREEN_PASS : RED_FAIL);
+        tv.setTextSize(12f);
+        tv.setPadding(0, dp(3), 0, dp(3));
+        parent.addView(tv);
+    }
+
+    private void addParagraph(LinearLayout parent, String text) {
+        TextView tv = new TextView(this);
+        tv.setText(text);
+        tv.setTextColor(TEXT_SEC);
+        tv.setTextSize(12f);
+        tv.setPadding(0, dp(3), 0, dp(3));
+        parent.addView(tv);
+    }
+
+    private void addChips(LinearLayout parent, String[] labels, int active, int activeColor) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        for (int i = 0; i < labels.length; i++) {
+            TextView chip = new TextView(this);
+            chip.setText(labels[i]);
+            chip.setTextSize(11f);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(dp(4), dp(10), dp(4), dp(10));
+            boolean on = (i == active);
+            chip.setTextColor(on ? BG_PRIMARY : TEXT_HINT);
+            chip.setTypeface(on ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            setRoundedBg(chip, on ? activeColor : BG_CHIP, 10);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            lp.setMargins(i == 0 ? 0 : dp(6), 0, 0, 0);
+            row.addView(chip, lp);
+        }
+        parent.addView(row);
+    }
+
+    private void addHashRow(LinearLayout parent, String label, String hex) {
+        if (hex == null || hex.isEmpty()) {
+            addKv(parent, label, Lang.t("Not available"), TEXT_HINT);
+            return;
+        }
+        final String full = hex;
+        final String shortForm = hex.length() > 24 ? hex.substring(0, 24) + "\u2026" : hex;
+        final TextView v = addKv(parent, label, shortForm, TEXT_PRIMARY);
+        v.setTypeface(Typeface.MONOSPACE);
+        v.setTextSize(10f);
+        v.setOnClickListener(new View.OnClickListener() {
+            private boolean expanded = false;
+            public void onClick(View view) {
+                expanded = !expanded;
+                v.setText(expanded ? full : shortForm);
+            }
+        });
+    }
+
+    private String cnOf(String dn) {
+        if (dn == null) return "";
+        int i = dn.indexOf("CN=");
+        if (i < 0) return dn;
+        int end = dn.indexOf(',', i);
+        return end < 0 ? dn.substring(i + 3) : dn.substring(i + 3, end);
+    }
+
+    private String levelName(int level) {
+        switch (level) {
+            case 0: return "SOFTWARE";
+            case 1: return "TRUSTED_ENVIRONMENT";
+            case 2: return "STRONGBOX";
+            default: return Lang.t("Unknown");
+        }
+    }
+
+    private String bootStateName(int state) {
+        switch (state) {
+            case 0: return "VERIFIED";
+            case 1: return "SELF_SIGNED";
+            case 2: return "UNVERIFIED";
+            case 3: return "FAILED";
+            default: return Lang.t("Unknown");
+        }
+    }
+
+    private String originName(int origin) {
+        switch (origin) {
+            case 0: return "GENERATED";
+            case 1: return "DERIVED";
+            case 2: return "IMPORTED";
+            case 3: return "UNKNOWN";
+            case 4: return "SECURELY_IMPORTED";
+            default: return Lang.t("Not available");
+        }
+    }
+
+    private String attestVersionName(int v) {
+        switch (v) {
+            case 1: return "Keymaster 2.0";
+            case 2: return "Keymaster 3.0";
+            case 3: return "Keymaster 4.0";
+            case 4: return "Keymaster 4.1";
+            case 100: return "KeyMint 1.0";
+            case 200: return "KeyMint 2.0";
+            case 300: return "KeyMint 3.0";
+            default: return v < 0 ? Lang.t("Not available") : String.valueOf(v);
+        }
+    }
+
+    private String androidVersionName(int osVersion) {
+        if (osVersion <= 0) return Lang.t("Not available");
+        return (osVersion / 10000) + "." + ((osVersion / 100) % 100);
+    }
+
+    private String fmtPatch6(int v) {
+        if (v <= 0) return Lang.t("Not available");
+        String s = String.valueOf(v);
+        if (s.length() != 6) return s;
+        return s.substring(0, 4) + "-" + s.substring(4, 6);
+    }
+
+    private String fmtPatch8(int v) {
+        if (v <= 0) return Lang.t("Not available");
+        String s = String.valueOf(v);
+        if (s.length() != 8) return s;
+        return s.substring(0, 4) + "-" + s.substring(4, 6) + "-" + s.substring(6, 8);
+    }
+
     private void addTamperRow(LinearLayout parent,
                               final AntiTamper.TamperResult result) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setPadding(dp(16), dp(12), dp(16), dp(12));
         card.setGravity(Gravity.CENTER_VERTICAL);
-        setRoundedBg(card, BG_CARD, 14);
 
         TextView pill = new TextView(this);
-        pill.setText(result.detected ? " WARN " : " SAFE ");
+        pill.setText(" " + Lang.t(result.detected ? "WARN" : "SAFE") + " ");
         pill.setTextSize(9f);
         pill.setTypeface(Typeface.DEFAULT_BOLD);
         pill.setTextColor(Color.WHITE);
@@ -822,7 +1279,7 @@ public class RootCheckerActivity extends Activity {
         info.addView(nameRow);
 
         TextView name = new TextView(this);
-        name.setText(result.name);
+        name.setText(Lang.t(result.name));
         name.setTextColor(TEXT_PRIMARY);
         name.setTextSize(13f);
         name.setTypeface(Typeface.DEFAULT_BOLD);
@@ -830,7 +1287,7 @@ public class RootCheckerActivity extends Activity {
 
         if (result.detected && result.severity != Severity.INFO) {
             TextView sevBadge = new TextView(this);
-            sevBadge.setText(" " + result.severity.name() + " ");
+            sevBadge.setText(" " + Lang.t(result.severity.name()) + " ");
             sevBadge.setTextSize(8f);
             sevBadge.setTypeface(Typeface.DEFAULT_BOLD);
             sevBadge.setTextColor(Color.WHITE);
@@ -843,16 +1300,75 @@ public class RootCheckerActivity extends Activity {
         }
 
         TextView detail = new TextView(this);
-        detail.setText(result.detail);
+        detail.setText(Lang.t(result.detail));
         detail.setTextColor(TEXT_SEC);
         detail.setTextSize(11f);
         info.addView(detail);
+
+        final TextView chevron = new TextView(this);
+        chevron.setText("\u25BE");
+        chevron.setTextColor(TEXT_SEC);
+        chevron.setTextSize(18f);
+        chevron.setPadding(dp(6), 0, 0, 0);
+        card.addView(chevron);
+
+        final LinearLayout body = buildCheckBody(result.name, result.detail,
+                null, result.detected, result.severity, ORANGE_WARN);
+        body.setVisibility(View.GONE);
+
+        LinearLayout wrapper = new LinearLayout(this);
+        wrapper.setOrientation(LinearLayout.VERTICAL);
+        setRoundedBg(wrapper, BG_CARD, 14);
+        wrapper.addView(card);
+        wrapper.addView(body);
+
+        card.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean open = body.getVisibility() == View.VISIBLE;
+                body.setVisibility(open ? View.GONE : View.VISIBLE);
+                chevron.setText(open ? "\u25BE" : "\u25B4");
+            }
+        });
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.setMargins(0, 0, 0, dp(8));
-        parent.addView(card, lp);
+        parent.addView(wrapper, lp);
     }
 
+    private LinearLayout buildCheckBody(String name, String detail, String explanation,
+                                        boolean detected, Severity sev, int detectedColor) {
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(12), 0, dp(12), dp(12));
+
+        LinearLayout res = newSection(body, Lang.t("Exact result"));
+        addKv(res, Lang.t("Status"), Lang.t(detected ? "DETECTED" : "NOT DETECTED"),
+                detected ? detectedColor : GREEN_PASS);
+        if (detected && sev != Severity.INFO) {
+            addKv(res, Lang.t("Severity"), Lang.t(sev.name()), severityColor(sev));
+        }
+        addParagraph(res, Lang.t(detail));
+
+        String how = CheckDocs.howItWorks(name);
+        LinearLayout h = newSection(body, Lang.t("How this check was done"));
+        addParagraph(h, how != null ? Lang.t(how)
+                : Lang.t("This check inspects the device and reports what it finds."));
+
+        if (explanation != null) {
+            LinearLayout w = newSection(body, Lang.t("What this means"));
+            addParagraph(w, Lang.t(explanation));
+        }
+
+        AttestationInfo att = lastAttestation;
+        if (att != null && att.error == null) {
+            if ("Hardware Key Attestation".equals(name)) {
+                fillTeeBody(body, att);
+            } else if ("Verified Boot".equals(name)) {
+                fillBootloaderBody(body, att);
+            }
+        }
+        return body;
+    }
 }
