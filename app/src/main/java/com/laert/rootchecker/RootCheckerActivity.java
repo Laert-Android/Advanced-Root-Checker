@@ -211,7 +211,6 @@ public class RootCheckerActivity extends Activity {
         root.addView(makeDivider(Lang.t("ANTI-TAMPER CHECKS")));
         root.addView(spacer(12));
 
-// Show anti tamper hint
         TextView tamperHint = new TextView(this);
         tamperHint.setText(Lang.t("Checks if this app is being hooked or modified") + "\n"
             + Lang.t("Tap a check to see how it was done and the exact result"));
@@ -847,7 +846,6 @@ public class RootCheckerActivity extends Activity {
         return (int)(val * getResources().getDisplayMetrics().density);
     }
 
-    // TEE & Bootloader status (Android Key Attestation)
     private static final int ST_OK = 0;
     private static final int ST_WARN = 1;
     private static final int ST_FAIL = 2;
@@ -913,7 +911,6 @@ public class RootCheckerActivity extends Activity {
             addKv(det, Lang.t("Root of Trust"), Lang.t("Not reported"), ORANGE_WARN);
         }
 
-        // Security patch levels
         String sysPatch = Build.VERSION.SECURITY_PATCH == null ? "" : Build.VERSION.SECURITY_PATCH;
         int sys6 = -1;
         try {

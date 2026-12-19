@@ -38,31 +38,26 @@ public final class AttestationInfo {
         public String sha256 = "";
     }
 
-    // Overall state
     public boolean supported = true;
     public String error = null;
 
-    // KeyDescription fields (-1 = absent)
     public int attestationVersion = -1;
     public int attestationSecurityLevel = -1;
     public int keymasterVersion = -1;
     public int keymasterSecurityLevel = -1;
 
-    // Root of trust
     public boolean hasRootOfTrust = false;
     public boolean deviceLocked = false;
     public int verifiedBootState = -1;
     public byte[] verifiedBootKey = null;
     public byte[] verifiedBootHash = null;
 
-    // Authorization list extras
     public int osVersion = -1;
     public int osPatchLevel = -1;
     public int vendorPatchLevel = -1;
     public int bootPatchLevel = -1;
     public int origin = -1;
 
-    // Key/chain facts
     public boolean hardwareBacked = false;
     public List<CertInfo> chain = new ArrayList<CertInfo>();
     public boolean chainSignaturesValid = false;
