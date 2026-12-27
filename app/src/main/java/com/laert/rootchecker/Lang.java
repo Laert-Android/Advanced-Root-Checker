@@ -15,6 +15,34 @@ public final class Lang {
 
     private static final Map<String, String> SQ = new HashMap<String, String>();
     private static final String[][] PHRASES = new String[][] {
+        {" contradiction(s)", " kontradikta"},
+        {" (answers like D-Bus)", " (përgjigjet si D-Bus)"},
+        {" (service not identified)", " (shërbimi nuk u identifikua)"},
+        {"Port ", "Porta "},
+        {" is open", " është e hapur"},
+        {"Sui traces found: ", "U gjetën gjurmë Sui: "},
+        {"Isolated: ", "I izoluar: "},
+        {"Not observed (", "Nuk u vëzhgua ("},
+        {"Blocked (", "I bllokuar ("},
+        {"Found (", "U gjet ("},
+        {"Unavailable (", "Nuk disponohet ("},
+        {" lines)", " rreshta)"},
+        {"Requires Android 8.0+", "Kërkon Android 8.0+"},
+        {"Custom ROM traces found: ", "U gjetën gjurmë ROM-i të personalizuar: "},
+        {" target trace(s) observed", " gjurmë u vëzhguan"},
+        {"Could not capture a heap snapshot (", "Nuk u kap dot një pamje e heap-it ("},
+        {" bytes", " bajtë"},
+        {" Xposed module(s) and ", " module Xposed dhe "},
+        {" LSPatch app(s) found", " aplikacione LSPatch u gjetën"},
+        {"No Xposed modules or LSPatch metadata found", "Nuk u gjetën module Xposed ose metadata LSPatch"},
+        {" apps scanned)", " aplikacione u skanuan)"},
+        {"Xposed module: ", "Modul Xposed: "},
+        {"LSPatch app: ", "Aplikacion LSPatch: "},
+        {" property(ies) differ from a production build", " veti ndryshojnë nga një build prodhimi"},
+        {" warning(s)", " paralajmërime"},
+        {"Suspicious content: ", "Përmbajtje e dyshimtë: "},
+        {"Looks normal: ", "Duket normal: "},
+        {"Differs from system property: ", "Ndryshon nga vetia e sistemit: "},
         {"Could not determine (", "Nuk u përcaktua ("},
         {"Kernel build year ", "Viti i build-it të kernel-it "},
         {", security patch date unavailable", ", data e përditësimit të sigurisë nuk ka"},
@@ -412,6 +440,135 @@ public final class Lang {
         SQ.put("Tap a check to see how it was done and the exact result", "Shtyp një kontroll për të parë si u bë dhe rezultatin e saktë");
         SQ.put("This check inspects the device and reports what it finds.", "Ky kontroll inspekton pajisjen dhe raporton çfarë gjen.");
         SQ.put("Severity", "Rëndësia");
+        SQ.put("Runs getprop for ro.secure, ro.debuggable, ro.build.type, ro.build.tags, ro.boot.verifiedbootstate, ro.boot.flash.locked, ro.crypto.state and ro.boot.vbmeta.device_state and compares each value with what a production phone has. It also lists USB debugging and OEM unlock as warnings. If Android blocks the properties, the result is shown as \"could not be determined\" and is not counted in the score.", "Ekzekuton getprop për ro.secure, ro.debuggable, ro.build.type, ro.build.tags, ro.boot.verifiedbootstate, ro.boot.flash.locked, ro.crypto.state dhe ro.boot.vbmeta.device_state dhe e krahason secilën vlerë me atë që ka një telefon prodhimi. Gjithashtu liston debug-un USB dhe OEM unlock si paralajmërime. Nëse Android i bllokon vetitë, rezultati shfaqet si \"nuk u përcaktua\" dhe nuk numërohet në rezultatin përfundimtar.");
+        SQ.put("Runs uname -a (or reads /proc/version) and scans the text for emoji, Chinese characters, Telegram references, @mentions and names of root solutions such as KernelSU, APatch and Magisk.", "Ekzekuton uname -a (ose lexon /proc/version) dhe skanon tekstin për emoji, shkronja kineze, referenca Telegram, @përmendje dhe emra zgjidhjesh root si KernelSU, APatch dhe Magisk.");
+        SQ.put("Reads /proc/self/attr/current, the SELinux context of this app, and checks that its domain is a normal app domain such as untrusted_app.", "Lexon /proc/self/attr/current, kontekstin SELinux të këtij aplikacioni, dhe kontrollon që domeni i tij është një domen normal aplikacioni si untrusted_app.");
+        SQ.put("Compares what android.os.Build reports (fingerprint, model, manufacturer, Android version and security patch) with the same values read from the system properties with getprop.", "Krahason çfarë raporton android.os.Build (gjurma, modeli, prodhuesi, versioni Android dhe përditësimi i sigurisë) me të njëjtat vlera të lexuara nga vetitë e sistemit me getprop.");
+        SQ.put("Reads /sys/fs/selinux/enforce, runs getenforce, checks that the SELinux filesystem is mounted and reads this app's SELinux context. If the policy blocks the reads but the app is confined as untrusted_app, enforcing is inferred.", "Lexon /sys/fs/selinux/enforce, ekzekuton getenforce, kontrollon që sistemi i skedarëve SELinux është i montuar dhe lexon kontekstin SELinux të këtij aplikacioni. Nëse politika i bllokon leximet por aplikacioni është i kufizuar si untrusted_app, nxirret përfundimi se është enforcing.");
+        SQ.put("System Properties", "Vetitë e Sistemit");
+        SQ.put("Kernel String Check", "Kontrolli i Tekstit të Kernel-it");
+        SQ.put("Process Context", "Konteksti i Procesit");
+        SQ.put("Build Spoofing", "Falsifikimi i Build-it");
+        SQ.put("These properties describe how locked down the build is. A production phone normally has ro.secure=1, ro.debuggable=0, a user build with release-keys and a locked, verified bootloader.", "Këto veti përshkruajnë sa i mbyllur është build-i. Një telefon prodhimi normalisht ka ro.secure=1, ro.debuggable=0, build user me release-keys dhe bootloader të kyçur e të verifikuar.");
+        SQ.put("Custom kernels sometimes carry emoji, Chinese text, Telegram links, @mentions or root-solution names in their version string. A stock kernel string has none of these.", "Kernel-et e personalizuara ndonjëherë mbajnë emoji, tekst kinez, lidhje Telegram, @përmendje ose emra zgjidhjesh root në tekstin e versionit. Teksti i një kernel-i origjinal nuk ka asnjë prej tyre.");
+        SQ.put("Every process runs in an SELinux domain. A normal app runs in an untrusted_app domain. A different domain, for example one belonging to su or Magisk, means the app is running with elevated rights.", "Çdo proces ekzekutohet në një domen SELinux. Një aplikacion normal ekzekutohet në një domen untrusted_app. Një domen tjetër, p.sh. i su ose Magisk, do të thotë që aplikacioni po ekzekutohet me të drejta të ngritura.");
+        SQ.put("Some tools change the values that android.os.Build reports to an app, for example to hide a modified device. The real system properties stay unchanged, so a difference between the two is a strong sign of spoofing.", "Disa mjete ndryshojnë vlerat që android.os.Build raporton te një aplikacion, p.sh. për të fshehur një pajisje të modifikuar. Vetitë reale të sistemit mbeten të pandryshuara, ndaj një dallim mes të dyjave është shenjë e fortë falsifikimi.");
+        SQ.put("All security properties look like a production build", "Të gjitha vetitë e sigurisë duken si të një build prodhimi");
+        SQ.put("Could not read the kernel version string", "Nuk u lexua teksti i versionit të kernel-it");
+        SQ.put("Could not read the process context", "Nuk u lexua konteksti i procesit");
+        SQ.put("Build values match the system properties", "Vlerat e Build përputhen me vetitë e sistemit");
+        SQ.put("Enforcing (inferred: this app is confined by the policy)", "Enforcing (e nxjerrë: ky aplikacion është i kufizuar nga politika)");
+        SQ.put("Emoji Scan", "Skanimi i Emoji");
+        SQ.put("Chinese Characters", "Shkronja Kineze");
+        SQ.put("TG Reference", "Referencë Telegram");
+        SQ.put("@ Mentions", "@ Përmendje");
+        SQ.put("Root-related names", "Emra të lidhur me root");
+        SQ.put("Found", "U gjet");
+        SQ.put("Clean", "Pastër");
+        SQ.put("Context", "Konteksti");
+        SQ.put("Domain", "Domeni");
+        SQ.put("Match", "Përputhet");
+        SQ.put("Differs", "Ndryshon");
+        SQ.put("Unavailable", "Nuk disponohet");
+        SQ.put("SELinux filesystem", "Sistemi i skedarëve SELinux");
+        SQ.put("Active", "Aktiv");
+        SQ.put("Not found", "Nuk u gjet");
+        SQ.put("sysfs enforce file", "Skedari sysfs enforce");
+        SQ.put("Blocked by policy", "Bllokuar nga politika");
+        SQ.put("getenforce command", "Komanda getenforce");
+        SQ.put("Asks the package manager for every installed app and looks in each app's metadata for the xposedmodule flag that Xposed and LSPosed modules declare, and for the lspatch entry that LSPatch adds to patched apps. This needs the permission to see all installed apps. Nothing about the apps is stored or sent.", "I kërkon menaxherit të paketave çdo aplikacion të instaluar dhe kërkon në metadata-n e secilit për flamurin xposedmodule që deklarojnë modulet Xposed dhe LSPosed, dhe për hyrjen lspatch që LSPatch u shton aplikacioneve të modifikuara. Kjo kërkon lejen për të parë të gjitha aplikacionet e instaluara. Asgjë për aplikacionet nuk ruhet ose dërgohet.");
+        SQ.put("Xposed Modules", "Modulet Xposed");
+        SQ.put("Xposed and LSPosed modules declare themselves in their app metadata. Installed modules mean the Xposed ecosystem is used on this device, even if the framework itself is hidden. An app patched with LSPatch carries an lspatch entry.", "Modulet Xposed dhe LSPosed e deklarojnë veten në metadata-n e aplikacionit. Modulet e instaluara tregojnë se ekosistemi Xposed përdoret në këtë pajisje, edhe nëse framework-u vetë është i fshehur. Një aplikacion i modifikuar me LSPatch mban një hyrje lspatch.");
+        SQ.put("Package Metadata", "Metadata e Paketës");
+        SQ.put("Apps scanned", "Aplikacione të skanuara");
+        SQ.put("Starts a short-lived isolated process, which is forked from the same zygote as normal apps, and asks it to write a heap snapshot (HPROF) of itself into a pipe. The app scans the stream for the package names of root, hooking and cheat tools that earlier apps may have left in the zygote's memory. The snapshot is never saved to disk. It is experimental and low confidence: it can take several seconds, and a negative result proves nothing.", "Nis një proces të izoluar të përkohshëm, që krijohet nga i njëjti zygote si aplikacionet normale, dhe i kërkon të shkruajë në një pipe një pamje të heap-it të vet (HPROF). Aplikacioni skanon rrjedhën për emra paketash të mjeteve root, hooking dhe cheat që aplikacione të mëparshme mund të kenë lënë në memorien e zygote. Pamja nuk ruhet kurrë në disk. Është eksperimentale dhe me besueshmëri të ulët: mund të zgjasë disa sekonda, dhe një rezultat negativ nuk provon asgjë.");
+        SQ.put("Zygote Heap Residue", "Mbetje në Heap të Zygote");
+        SQ.put("Strings from one snapshot are correlated evidence. Names can be spoofed; origin and launch time are unverified. Neither a match nor a negative snapshot establishes current installation or compromise.", "Tekstet nga një pamje e vetme janë dëshmi e korreluar. Emrat mund të falsifikohen; origjina dhe koha e nisjes nuk janë të verifikuara. As një përputhje, as një pamje negative nuk provon instalimin aktual ose kompromentimin.");
+        SQ.put("Requires Android 8.0+", "Kërkon Android 8.0+");
+        SQ.put("No target trace observed (low confidence)", "Nuk u vëzhgua asnjë gjurmë (besueshmëri e ulët)");
+        SQ.put("Traces", "Gjurmë");
+        SQ.put("Trace", "Gjurmë");
+        SQ.put("Snapshot", "Pamja");
+        SQ.put("Coverage", "Mbulimi");
+        SQ.put("Process age", "Mosha e procesit");
+        SQ.put("Dump duration", "Kohëzgjatja e dump-it");
+        SQ.put("GC count before dump", "Numri i GC para dump-it");
+        SQ.put("Reads the full list of system properties and the build fields (display name, fingerprint, host), then looks for the names of known custom ROMs such as LineageOS, GrapheneOS, crDroid and PixelExperience. It also scans the system apps for ROM package prefixes, tries to load framework classes that only custom ROMs ship, checks for ROM platform files and the /system/addon.d recovery scripts folder, and looks for overlays named after a ROM.", "Lexon listën e plotë të vetive të sistemit dhe fushat e build-it (emri, gjurma, host-i), pastaj kërkon emrat e ROM-eve të njohura të personalizuara si LineageOS, GrapheneOS, crDroid dhe PixelExperience. Skanon edhe aplikacionet e sistemit për parashtesa paketash të ROM-eve, provon të ngarkojë klasa framework-u që i sjellin vetëm ROM-et e personalizuara, kontrollon për skedarë platforme të ROM-it dhe dosjen e skripteve të rikuperimit /system/addon.d, dhe kërkon overlay-e me emër ROM-i.");
+        SQ.put("Custom ROM", "ROM i Personalizuar");
+        SQ.put("Aftermarket firmware (LineageOS, GrapheneOS, crDroid and others) leaves traces in system properties, build fields, system packages, framework files and overlays. A custom ROM is not root by itself, but it usually means the bootloader was unlocked. A determined ROM can remove obvious signatures, so absence is not proof of stock firmware.", "Firmware-i i personalizuar (LineageOS, GrapheneOS, crDroid e të tjerë) lë gjurmë në vetitë e sistemit, fushat e build-it, paketat e sistemit, skedarët e framework-ut dhe overlay-et. Një ROM i personalizuar nuk është root vetvetiu, por zakonisht do të thotë që bootloader-i është zhbllokuar. Një ROM i vendosur mund t'i heqë nënshkrimet e dukshme, ndaj mungesa nuk provon se firmware-i është origjinal.");
+        SQ.put("No common aftermarket firmware traces found", "Nuk u gjetën gjurmë të zakonshme firmware-i të personalizuar");
+        SQ.put("Property scan", "Skanimi i vetive");
+        SQ.put("Build-field scan", "Skanimi i fushave të Build");
+        SQ.put("Package scan", "Skanimi i paketave");
+        SQ.put("Reflection scan", "Skanimi i klasave");
+        SQ.put("Platform files", "Skedarët e platformës");
+        SQ.put("Recovery scripts", "Skriptet e rikuperimit");
+        SQ.put("Product overlays", "Overlay-et e produktit");
+        SQ.put("Properties checked", "Veti të kontrolluara");
+        SQ.put("Build fields checked", "Fusha Build të kontrolluara");
+        SQ.put("Packages checked", "Paketa të kontrolluara");
+        SQ.put("Package visibility", "Dukshmëria e paketave");
+        SQ.put("Full", "E plotë");
+        SQ.put("Limited", "E kufizuar");
+        SQ.put("Checks six file paths (the Sui files under /data/system/sui and the adbd files in /apex/com.android.adbd) with the stat, lstat and open system calls and shows each error code (2 means the file does not exist, 13 means access was blocked). It also scans /proc/self/mountinfo and /proc/mounts for Sui markers. Everything is done twice, in the app process and in an isolated process with another user id, because a module can hide from only one of them.", "Kontrollon gjashtë shtigje skedarësh (skedarët e Sui nën /data/system/sui dhe skedarët e adbd në /apex/com.android.adbd) me thirrjet e sistemit stat, lstat dhe open dhe shfaq secilin kod gabimi (2 do të thotë që skedari nuk ekziston, 13 do të thotë që qasja u bllokua). Skanon edhe /proc/self/mountinfo dhe /proc/mounts për shenja të Sui. Gjithçka bëhet dy herë, në procesin e aplikacionit dhe në një proces të izoluar me user id tjetër, sepse një modul mund të fshihet vetëm nga njëri.");
+        SQ.put("Sui", "Sui");
+        SQ.put("Sui is a Zygisk module that gives root apps the Shizuku API, so it needs root. It leaves files under /data/system/sui, a renamed adbd and a preload library in the adbd APEX, and mount entries. This check looks for them from the app process and from an isolated process, because a module can hide from one and not from the other. It cannot see other processes or measure kernel timing, so a clean result is not proof.", "Sui është një modul Zygisk që u jep aplikacioneve root API-në Shizuku, ndaj kërkon root. Lë skedarë nën /data/system/sui, një adbd të riemërtuar dhe një librari preload në APEX-in adbd, si dhe hyrje mount. Ky kontroll i kërkon nga procesi i aplikacionit dhe nga një proces i izoluar, sepse një modul mund të fshihet nga njëri dhe jo nga tjetri. Nuk i sheh proceset e tjera dhe nuk mat kohën e kernel-it, ndaj një rezultat i pastër nuk është provë.");
+        SQ.put("Requires Android 5.0+", "Kërkon Android 5.0+");
+        SQ.put("No Sui traces observed (partial coverage)", "Nuk u vëzhgua asnjë gjurmë Sui (mbulim i pjesshëm)");
+        SQ.put("Mountinfo", "Mountinfo");
+        SQ.put("Mount table", "Tabela e mount-eve");
+        SQ.put("Isolated probe", "Prova e izoluar");
+        SQ.put("Partial", "E pjesshme");
+        SQ.put("Export report", "Eksporto raportin");
+        SQ.put("Tap to export full report", "Shtyp për të eksportuar raportin e plotë");
+        SQ.put("Run a scan first to create a report", "Bëj një skanim së pari për të krijuar raportin");
+        SQ.put("Save as file", "Ruaje si skedar");
+        SQ.put("Report saved", "Raporti u ruajt");
+        SQ.put("Could not save the report", "Raporti nuk u ruajt dot");
+        SQ.put("No app is available to save the file", "Asnjë aplikacion nuk është i disponueshëm për ta ruajtur skedarin");
+        SQ.put("Advanced Root Checker report", "Raporti i Advanced Root Checker");
+        SQ.put("Version", "Versioni");
+        SQ.put("Generated", "Krijuar");
+        SQ.put("Summary", "Përmbledhje");
+        SQ.put("Score", "Rezultati");
+        SQ.put("ROOT CHECKS", "KONTROLLET E ROOT");
+        SQ.put("Result", "Rezultati");
+        SQ.put("How it was checked", "Si u kontrollua");
+        SQ.put("TEE & BOOTLOADER (KEY ATTESTATION)", "TEE DHE BOOTLOADER (ATESTIMI I ÇELËSIT)");
+        SQ.put("Key attestation was not available on this device", "Atestimi i çelësit nuk ishte i disponueshëm në këtë pajisje");
+        SQ.put("This report was created on your device and nothing was sent anywhere. The Android ID is not included.", "Ky raport u krijua në pajisjen tënde dhe asgjë nuk u dërgua askund. Android ID nuk përfshihet.");
+        SQ.put("Advanced Root Checker is not 100% accurate.\n\nEach check looks for one kind of sign, such as a file, a setting or a trace left by a tool. These signs are clues, not proof. That is why \"Detected\" does not always mean your phone has real root.\n\nFor example, a custom ROM, an unlocked bootloader, developer options, ADB or an Xposed module can be flagged even when the phone is not rooted.\n\nThe opposite is also true. Tools that hide root can slip past the checks, so a clean result does not prove the phone is safe.\n\nLook at how many checks were flagged and how serious they are (Low, Medium, High), and tap a check to see how it was done.", "Advanced Root Checker nuk është 100% i saktë.\n\nSecili kontroll kërkon një lloj shenje, si një skedar, një cilësim ose një gjurmë e lënë nga një mjet. Këto shenja janë tregues, jo prova. Prandaj \"U zbulua\" nuk do të thotë gjithmonë që telefoni yt ka root të vërtetë.\n\nPër shembull, një ROM i personalizuar, një bootloader i zhbllokuar, opsionet e zhvilluesit, ADB ose një modul Xposed mund të shënohen edhe kur telefoni nuk ka root.\n\nEdhe e kundërta është e vërtetë. Mjetet që fshehin root mund t'i kalojnë kontrollet, ndaj një rezultat i pastër nuk provon që telefoni është i sigurt.\n\nShiko sa kontrolle u shënuan dhe sa serioze janë (Ulët, Mesme, Lartë), dhe shtyp një kontroll për të parë si u bë.");
+        SQ.put("Important: please read", "E rëndësishme: lexoje");
+        SQ.put("I understand", "E kuptoj");
+        SQ.put("About accuracy", "Rreth saktësisë");
+        SQ.put("Reads the USB debugging setting (adb_enabled in the system settings) and the property persist.service.adb.enable. Either one being on counts as ADB enabled.", "Lexon cilësimin e USB debugging (adb_enabled te cilësimet e sistemit) dhe vetinë persist.service.adb.enable. Nëse njëra është e ndezur, ADB konsiderohet aktiv.");
+        SQ.put("Reads the developer options setting (development_settings_enabled) and the property persist.sys.usb.config, and checks whether adb is part of the USB configuration.", "Lexon cilësimin e opsioneve të zhvilluesit (development_settings_enabled) dhe vetinë persist.sys.usb.config, dhe kontrollon nëse adb është pjesë e konfigurimit USB.");
+        SQ.put("Compares several independent sources about ADB: the USB debugging, wireless debugging and developer options settings, the adbd service state (init.svc.adbd), the /dev/socket/adbd socket (stat error code), the JDWP control socket, the USB functions from the system USB broadcast, sys.usb.state, and a local connection to port 5555. A contradiction is counted when the sources disagree, for example adbd running while every setting is off.", "Krahason disa burime të pavarura për ADB: cilësimet USB debugging, wireless debugging dhe opsionet e zhvilluesit, gjendjen e shërbimit adbd (init.svc.adbd), soketën /dev/socket/adbd (kodi i gabimit të stat), soketën e kontrollit JDWP, funksionet USB nga transmetimi i sistemit, sys.usb.state dhe një lidhje lokale me portën 5555. Një kontradiktë numërohet kur burimet nuk përputhen, p.sh. adbd po punon ndërsa të gjitha cilësimet janë off.");
+        SQ.put("Connects to 127.0.0.1 ports 27042 and 27043 (the frida-server defaults) and sends a D-Bus authentication line. A server that answers like D-Bus is reported as Frida; a port that is open with another service is reported with low confidence. Android requires the INTERNET permission even for a connection to the phone itself.", "Lidhet me portat 27042 dhe 27043 në 127.0.0.1 (të paracaktuarat e frida-server) dhe dërgon një rresht autentikimi D-Bus. Një server që përgjigjet si D-Bus raportohet si Frida; një portë e hapur me shërbim tjetër raportohet me besueshmëri të ulët. Android kërkon lejen INTERNET edhe për një lidhje me vetë telefonin.");
+        SQ.put("ADB Runtime", "ADB Runtime");
+        SQ.put("ADB lets a computer control the phone. This check compares several independent sources (the settings, the adbd service, its sockets and the USB state) and counts the ones that disagree with each other. A normal user can turn ADB on, and it does not give root by itself.", "ADB e lejon një kompjuter ta kontrollojë telefonin. Ky kontroll krahason disa burime të pavarura (cilësimet, shërbimin adbd, soketat e tij dhe gjendjen USB) dhe numëron ato që nuk përputhen me njëra-tjetrën. Një përdorues normal mund ta ndezë ADB, dhe ai nuk jep root vetvetiu.");
+        SQ.put("ADB is enabled (USB debugging setting)", "ADB është aktiv (cilësimi USB debugging)");
+        SQ.put("USB debugging is off", "USB debugging është i fikur");
+        SQ.put("Developer options are on", "Opsionet e zhvilluesit janë të ndezura");
+        SQ.put("Developer options are off", "Opsionet e zhvilluesit janë të fikura");
+        SQ.put("ADB is active", "ADB është aktiv");
+        SQ.put("ADB is not active", "ADB nuk është aktiv");
+        SQ.put("Platform API", "API i platformës");
+        SQ.put("USB debugging setting", "Cilësimi USB debugging");
+        SQ.put("Wireless debugging setting", "Cilësimi Wireless debugging");
+        SQ.put("Developer options setting", "Cilësimi i opsioneve të zhvilluesit");
+        SQ.put("init socket", "Soketa init");
+        SQ.put("JDWP control socket", "Soketa e kontrollit JDWP");
+        SQ.put("USB runtime", "USB në punë");
+        SQ.put("ADB TCP port 5555", "Porta TCP 5555 e ADB");
+        SQ.put("Contradictions", "Kontradikta");
+        SQ.put("Disabled", "Joaktiv");
+        SQ.put("Not observed", "Nuk u vëzhgua");
+        SQ.put("Present", "I pranishëm");
+        SQ.put("Open", "E hapur");
+        SQ.put("Present (label denied)", "I pranishëm (etiketa e refuzuar)");
+        SQ.put("Present (abstract @jdwp-control: connected)", "I pranishëm (abstract @jdwp-control: i lidhur)");
+        SQ.put("Could not test (no network permission)", "Nuk u testua (pa leje rrjeti)");
         SQ.put("Scanning... %d%%  (%d/%d)", "Duke skanuar... %d%%  (%d/%d)");
         SQ.put("All %d checks passed", "Të gjitha %d kontrollet kaluan");
         SQ.put("%d of %d checks flagged", "%d nga %d kontrolle u shënuan");

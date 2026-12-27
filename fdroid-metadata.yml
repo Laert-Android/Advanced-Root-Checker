@@ -9,23 +9,36 @@ AutoName: Advanced Root Checker
 Summary: Offline root detection, no ads, no tracking
 Description: |-
   Advanced Root Checker detects root indicators on your
-  Android device. All 36 root checks plus 18 anti-tamper
-  checks run entirely offline. No internet permission, no
-  ads, no tracking, no analytics.
+  Android device. All 45 root checks plus 18 anti-tamper
+  checks run on your device. The app never contacts a
+  server, and has no ads, no tracking and no analytics.
 
-  Detects su binaries, Magisk, SuperSU, BusyBox, Xposed,
-  dangerous apps, root cloaking apps, dangerous system
-  properties, SELinux status Zygisk detection, Zygisk Modules detection, Magisk Modules count, Magisk DenyList detection, KernelSU detection
-  APatch detection, Play Integrity check, Emulator detection, ADB Status check, Developer Options check, OTA Updates check,
-  mount namespace / Magic Mount analysis, kernel build freshness,
-  and hardware-backed key attestation.
+  Detects su binaries, Magisk, Zygisk, KernelSU, APatch,
+  SuperSU, BusyBox, Xposed, LSPosed and LSPatch, root
+  cloaking apps, dangerous apps, dangerous system
+  properties, SELinux status, mount namespace and Magic
+  Mount traces, kernel build and kernel string anomalies,
+  Verified Boot, Knox, Sui, build spoofing, emulators and ADB,
+  developer options and OTA settings, and custom ROM traces.
+  An experimental
+  zygote heap residue scan (low confidence) is included.
 
   Expanding the Hardware Key Attestation and Verified Boot
-  checks shows TEE and bootloader details from a real Android
-  Key Attestation (security level, boot state, patch levels and
-  certificate chain). Every check can be expanded to see how it
-  was done and the exact result. Available in English and
-  Albanian.
+  checks shows TEE and bootloader details from a real
+  Android Key Attestation (security level, boot state,
+  patch levels and certificate chain). Every check can be
+  expanded to see how it was done and the exact result.
+  Available in English and Albanian. A full report of all
+  checks can be saved as a file or shared; it is created on
+  your device and does not include the Android ID.
+
+  The INTERNET permission is used only to connect to the
+  phone itself (127.0.0.1) for the Frida and ADB checks. The
+  app does not contact any server.
+
+  The app asks for the permission to see installed apps
+  (QUERY_ALL_PACKAGES) only to find Xposed modules locally.
+  The list is never stored or sent anywhere.
 
   Also shows device security info and explains the
   importance of root access with benefits and risks.
@@ -38,14 +51,14 @@ Repo: https://github.com/Laert-Android/Advanced-Root-Checker
 AllowedAPKSigningKeys: 177d0b6ac00a4d5dd3fe8269ec86951fcffa134ead8cbb13b6ae227ad03b4078
 
 Builds:
-  - versionName: '3.7'
-    versionCode: 13
-    commit: v3.7
+  - versionName: '3.8'
+    versionCode: 14
+    commit: v3.8
     subdir: app
     gradle:
       - yes
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: '3.7'
-CurrentVersionCode: 13
+CurrentVersion: '3.8'
+CurrentVersionCode: 14

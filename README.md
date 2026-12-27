@@ -4,7 +4,7 @@ Advanced Root Checker
 ![License: GPL-3.0](https://img.shields.io/badge/License-GPL%203.0-blue.svg)
 
 
-![Version](https://img.shields.io/badge/Version-3.7-teal.svg)
+![Version](https://img.shields.io/badge/Version-3.8-teal.svg)
 
 
 ![Android](https://img.shields.io/badge/Android-4.4%2B-green.svg)
@@ -12,15 +12,18 @@ Advanced Root Checker
 
 A free, open-source Android app that detects root indicators 
 on your device. All checks run entirely offline.
-No internet permission. No ads. No tracking.
+No ads. No tracking. The app never contacts a server.
 
 ---
 
-## Latest Version: 3.7
+## Latest Version: 3.8
 
 ### Changelog
 
-**Version 3.7**
+**Version 3.8**
+
+TEE and bootloader details inside two existing checks, an English/Albanian
+language switch, and a "how it was checked" explanation for every check.
 
 New Features
 Expanding the Hardware Key Attestation check now shows the TEE status, and
@@ -34,7 +37,65 @@ Added a Settings button at the top with an English/Albanian language
 switch. The choice is remembered.
 Every root check and anti-tamper check can now be expanded with the arrow
 to see the exact result, how the check was done and what it means.
-36 root checks, 18 anti-tamper checks.
+Added four checks: System Properties (a table of the key security
+properties with warnings for USB debugging and OEM unlock), Kernel String
+Check (emoji, Chinese text, Telegram links, @mentions and root names in the
+kernel version string), Process Context (the SELinux domain of the app) and
+Build Spoofing (android.os.Build compared with the real system properties).
+The SELinux Status check now lists how it was read (filesystem, sysfs,
+getenforce and the process context).
+Added more Xposed manager packages (LSPatch, EdXposed) to the root cloaking
+check.
+Added the Xposed Modules check: it reads the metadata of every installed app
+to find Xposed/LSPosed modules and apps patched with LSPatch. This needs the
+QUERY_ALL_PACKAGES permission. The list of apps is read on the device only
+and is never stored or sent anywhere.
+Added a notice on the first launch that explains the app is not 100% accurate
+and that "Detected" does not always mean real root: checks look for clues such
+as a custom ROM, an unlocked bootloader or an Xposed module, and tools that
+hide root can slip past them. The notice can be read again from Settings
+(About accuracy).
+Added Export report: after a scan, tap the download card (or the save icon
+at the top) to create a plain-text report of every check with its result, how
+it was checked and what it means, plus the anti-tamper results, the key
+attestation details and the device info. Save it as a file or share it. The
+report is created on the device, the Android ID is left out, and nothing is
+sent anywhere unless you share it.
+Added the ADB Runtime check: it compares independent sources about ADB (the USB
+debugging, wireless debugging and developer options settings, the adbd service,
+the adbd and JDWP sockets, the USB state and a local connection to port 5555)
+and counts the contradictions. ADB Status and Developer Options now also read
+the real system settings, because the old property alone could miss it.
+Fixed the Frida Port check: it needs the INTERNET permission to connect to
+127.0.0.1, and it now sends a D-Bus line so that a real frida-server is told
+apart from another service on the same port.
+Added the INTERNET permission. It is used only for connections to the phone
+itself (127.0.0.1). The app does not contact any server.
+Added the Sui check: Sui is a Zygisk module that gives root apps the Shizuku
+API. The check looks for its files (/data/system/sui, the adbd files in the
+adbd APEX) with stat, lstat and open and shows the error code of each, and
+scans the mount tables for Sui markers, both from the app process and from an
+isolated process. It cannot see other processes or measure kernel timing, so
+a clean result is not proof.
+Added the Custom ROM check: it looks for aftermarket firmware (LineageOS,
+GrapheneOS, crDroid and others) in system properties, build fields, system
+apps, framework classes and files, recovery scripts and overlays. A custom
+ROM is not root by itself, and a clean result is not proof of stock firmware.
+Added the experimental Zygote Heap Residue check: a short-lived isolated
+process writes a heap snapshot of itself into a pipe, and the app scans it
+for package names of root, hooking and cheat tools that earlier apps may
+have left in the zygote's memory. The snapshot is never saved. Low
+confidence: a negative result proves nothing, and the scan can take a few
+seconds.
+
+Other
+Added a GitHub Actions workflow (debug builds on every push, signed
+release APK when a v* tag is pushed).
+The version shown at the bottom of the app is now read from the app's
+version automatically.
+Removed the separate privacy policy file. The privacy details are in the
+Privacy section of this README.
+45 root checks, 18 anti-tamper checks.
 
 **Version 3.6**
 
@@ -254,17 +315,21 @@ Native capability check
 
 ## Features
 
-- 36 root detection checks, 18 anti-tamper checks
+- 45 root detection checks, 18 anti-tamper checks
 - Severity levels (Low/Medium/High) on every finding
 - TEE and bootloader details inside the Hardware Key Attestation and Verified Boot checks, from a real Android Key Attestation (hardware security level, boot state, patch levels, certificate chain)
 - Tap any check to see how it was done and the exact result
 - English and Albanian language switch (Settings button)
+- Xposed/LSPosed module and LSPatch app detection from app metadata
+- Experimental zygote heap residue scan (low confidence)
+- Export a full report of all checks (save as a file or share)
+- First-run notice about the accuracy limits of the checks
 - Device Security Info section
 - Importance of Root educational section
 - Material You dark teal design
 - PASS/FAIL pills for each check
 - Animated results and summary card
-- 100% offline - no internet permission
+- 100% offline - the app never contacts a server (the INTERNET permission is used only to connect to the phone itself)
 - No ads, no tracking, no analytics
 - Open source GPL-3.0
 
@@ -303,7 +368,46 @@ Native capability check
 | Developer Options | Checks USB ADB configuration |
 | OTA Updates | Checks if OTA updates are disabled |
 | Kernel Freshness | Compares kernel build date to claimed security patch level |
-| Hardware Key Attestation | Verifies a test key is backed by secure hardware (TEE/StrongBox) |
+| Hardware Key Attestation | Verifies a test key is backed by secure hardware (TEE/StrongBox) and shows the TEE status |
+| System Path Scan | Checks more than 90 known root-related files and folders |
+| Verified Boot | Reads the boot state and shows the bootloader status from Key Attestation |
+| Knox Status | Reads the Samsung Knox warranty bit |
+| Anti-Rollback Protection | Checks for Android Verified Boot with rollback protection |
+| Treble Support | Reads whether Project Treble is enabled |
+| Native Capability Check | Reads the Linux capabilities of the app process |
+| System Properties | Table of the key security properties (ro.secure, ro.debuggable, boot and crypto state) with warnings |
+| Kernel String Check | Looks for emoji, Chinese text, Telegram links, @mentions and root names in the kernel string |
+| Process Context | Checks that the app runs in a normal SELinux app domain |
+| Build Spoofing | Compares android.os.Build with the real system properties |
+| Xposed Modules | Finds Xposed/LSPosed modules and LSPatch apps from app metadata (needs QUERY_ALL_PACKAGES) |
+| ADB Runtime | Compares settings, adbd service, sockets and USB state to see if ADB is active and where the sources disagree |
+| Sui | Looks for the Sui (Shizuku for root) files and mount markers from the app and from an isolated process |
+| Custom ROM | Looks for LineageOS, GrapheneOS, crDroid and other aftermarket firmware traces |
+| Zygote Heap Residue | Experimental: scans a heap snapshot of an isolated process for traces of root and hooking tools (low confidence) |
+
+### Anti-Tamper Checks
+
+| Check | Description |
+|---|---|
+| APK Signature | Compares the signing certificate (via the package manager) with the official release key |
+| Raw APK Signature | Reads the certificate straight from the APK file, bypassing the package manager |
+| Xposed Hook | Looks for Xposed in stack traces and loaded classes |
+| Frida Hook | Looks for Frida in the loaded libraries |
+| Suspicious Libraries | Looks for hooking, root and cheat tools among the loaded libraries |
+| Stack Trace Hook | Inspects the call stack for hooking frameworks |
+| Package Name | Verifies the package name was not changed |
+| Debugger | Detects an attached debugger |
+| Process Trace | Detects ptrace tracing of the app |
+| Hooking Frameworks | Looks for files of Xposed, Substrate, LSPosed, Zygisk and Magisk modules |
+| LSPatch | Detects an LSPatch-patched app |
+| Frida Port | Probes the default frida-server ports |
+| Virtual/Cloned Environment | Detects cloning and virtual app sandboxes |
+| Mount Namespace | Looks for overlay/tmpfs mounts used by Magic Mount |
+| Power-User Apps | Shows Shizuku, Termux and MT Manager (information only) |
+| Manifest Integrity | Checks the package name, debuggable and allowBackup flags |
+| ClassLoader | Looks for hooking framework class loaders |
+| AppComponentFactory | Detects the LSPatch component factory |
+
 ---
 
 ## Build from Source
@@ -439,17 +543,18 @@ Connect your Android phone via USB with USB debugging enabled, then click the gr
 
 ### GitHub Actions
 
-The repository includes a workflow (`.github/workflows/build.yml`). Every push builds a debug APK. Pushing a tag such as `v3.7` builds, signs and publishes a release APK. For the signed release, add these repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. Never commit your keystore.
+The repository includes a workflow (`.github/workflows/build.yml`). Every push builds a debug APK. Pushing a tag such as `v3.8` builds, signs and publishes a release APK. For the signed release, add these repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. Never commit your keystore.
 
 ---
 
 ## Privacy
 
-- No internet permission
+- The app never contacts a server. The INTERNET permission is only there because Android requires it even for a connection to the phone itself (127.0.0.1), which the Frida and ADB checks use
 - No ads or ad SDKs
 - No analytics or tracking
 - No data collection of any kind
 - All checks run locally on device
+- The QUERY_ALL_PACKAGES permission is used only to read the metadata of installed apps on the device, to find Xposed modules. The list is never stored or sent anywhere
 
 ---
 

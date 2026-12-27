@@ -174,7 +174,6 @@ public class AntiTamper {
         }
     }
 
-    // Check 1 - Xposed in the process
     private TamperResult checkXposedInProcess() {
 
         try {
@@ -231,7 +230,6 @@ public class AntiTamper {
         );
     }
 
-    // Check 2 - Frida detection
     private TamperResult checkFridaInProcess() {
 
         try (BufferedReader br =
@@ -266,7 +264,6 @@ public class AntiTamper {
         );
     }
 
-    // Check 3 - Suspicious libraries
     private TamperResult checkSuspiciousLibraries() {
 
         String[] suspicious = {
@@ -334,7 +331,6 @@ public class AntiTamper {
         );
     }
 
-    // Check 4 - Stack trace
     private TamperResult checkStackTrace() {
 
         String[] indicators = {
@@ -375,7 +371,6 @@ public class AntiTamper {
         );
     }
 
-    // Check 5 - Package name
     private TamperResult checkRawApkSignature(Context ctx) {
         ZipFile zip = null;
         try {
@@ -480,7 +475,6 @@ public class AntiTamper {
         );
     }
 
-    // Check 6 - Debugger
     private TamperResult checkDebugger() {
 
         boolean debugger =
@@ -494,7 +488,6 @@ public class AntiTamper {
         );
     }
 
-    // Check 7 - Process tracing
     private TamperResult checkEmulatorProcess() {
 
         try (BufferedReader br =
@@ -534,7 +527,6 @@ public class AntiTamper {
         );
     }
 
-    // Check 8 - Hooking frameworks
     private TamperResult checkHookingFrameworks() {
 
         String[] paths = {
@@ -647,30 +639,58 @@ public class AntiTamper {
         );
     }
 
-    // Check 9 - Frida default ports
     private TamperResult checkFridaPorts() {
 
         final int[] ports = {27042, 27043};
+        int openPort = -1;
 
         for (int port : ports) {
 
-            try (java.net.Socket socket = new java.net.Socket()) {
+            java.net.Socket socket = new java.net.Socket();
+            try {
+                socket.connect(new java.net.InetSocketAddress("127.0.0.1", port), 300);
+                socket.setSoTimeout(400);
 
-                socket.connect(
-                        new java.net.InetSocketAddress(
-                                "127.0.0.1",
-                                port),
-                        100
-                );
+                String reply = "";
+                try {
+                    socket.getOutputStream().write(new byte[]{0, 'A', 'U', 'T', 'H', '\r', '\n'});
+                    socket.getOutputStream().flush();
+                    byte[] buf = new byte[64];
+                    int n = socket.getInputStream().read(buf);
+                    if (n > 0) reply = new String(buf, 0, n, "ISO-8859-1");
+                } catch (Exception ignored) {
+                }
 
+                if (reply.startsWith("REJECTED") || reply.startsWith("OK")) {
+                    return new TamperResult(
+                            "Frida Port",
+                            "Frida server detected on port " + port + " (answers like D-Bus)",
+                            true,
+                            Severity.HIGH
+                    );
+                }
+                if (openPort < 0) openPort = port;
+
+            } catch (SecurityException se) {
                 return new TamperResult(
                         "Frida Port",
-                        "Frida server detected on port " + port,
-                        true
+                        "Could not test (no network permission)",
+                        false,
+                        Severity.INFO
                 );
-
             } catch (Exception ignored) {
+            } finally {
+                try { socket.close(); } catch (Exception ignored) {}
             }
+        }
+
+        if (openPort >= 0) {
+            return new TamperResult(
+                    "Frida Port",
+                    "Port " + openPort + " is open (service not identified)",
+                    true,
+                    Severity.LOW
+            );
         }
 
         return new TamperResult(

@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    package="com.laert.rootchecker"
-    android:versionCode="13"
-    android:versionName="3.7">
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-sdk
         android:minSdkVersion="19"
         android:targetSdkVersion="34" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
 
     <queries>
         <package android:name="com.noshufou.android.su" />
@@ -31,6 +34,9 @@
         <package android:name="com.formyhm.hideroot" />
         <package android:name="me.phh.superuser" />
         <package android:name="org.lsposed.manager" />
+        <package android:name="org.lsposed.lspatch" />
+        <package android:name="org.meowcat.edxposed.manager" />
+        <package android:name="com.solohsu.android.edxp.manager" />
         <package android:name="moe.shizuku.privileged.api" />
         <package android:name="com.termux" />
         <package android:name="bin.mt.plus" />
@@ -42,6 +48,12 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:supportsRtl="true">
+
+        <service
+            android:name=".HeapProbeService"
+            android:exported="false"
+            android:isolatedProcess="true" />
+
         <activity
             android:name=".RootCheckerActivity"
             android:exported="true"

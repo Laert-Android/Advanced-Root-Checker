@@ -1,5 +1,5 @@
 Advanced Root Checker detects root indicators on your
-Android device. 36 root checks plus 18 anti-tamper checks
+Android device. 45 root checks plus 18 anti-tamper checks
 run entirely offline. No internet connection required,
 no data sent anywhere.
 
@@ -39,8 +39,16 @@ WHAT IT DETECTS:
 - Direct APK certificate check (bypasses PackageManager, resists signature-spoofing tools)
 - Severity levels (Low/Medium/High) on every finding
 - TEE and bootloader details inside the Hardware Key Attestation and Verified Boot checks, from a real Android Key Attestation (security level, boot state, patch levels, certificate chain)
+- Xposed/LSPosed module and LSPatch app detection (reads installed apps' metadata locally)
+- ADB runtime check that compares several sources about ADB
+- Sui (Shizuku for root) detection from the app and from an isolated process
+- Custom ROM detection (LineageOS, GrapheneOS, crDroid and others)
+- Experimental zygote heap residue scan (low confidence; a negative result proves nothing)
+- System properties table, kernel string check, process context and build spoofing checks
 - Tap any check to see how it was done and the exact result
 - English and Albanian language switch
+- A first-run notice explains that a check saying "detected" does not always mean real root
+- Export a full report of all checks (save as a file or share; the Android ID is not included)
 
 DEVICE SECURITY INFO:
 - Android version and API level
@@ -73,11 +81,12 @@ KEEP ANDROID OPEN:
 - Raising awareness about Android freedom
 
 PRIVACY:
-- No internet permission
+- Never contacts a server (INTERNET is used only to connect to the phone itself, 127.0.0.1, for the Frida and ADB checks)
 - No ads or ad SDKs
 - No analytics or tracking
 - No data collection of any kind
 - All checks run locally on device
+- Reads the list of installed apps only on your device (QUERY_ALL_PACKAGES), to find Xposed modules; never stored or sent
 
 OPEN SOURCE:
 Full source code on GitHub under GPL-3.0.

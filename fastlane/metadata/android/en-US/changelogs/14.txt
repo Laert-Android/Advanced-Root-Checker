@@ -1,0 +1,11 @@
+Advanced Root Checker v3.8
+
+New: ADB Runtime check; export a full report; first-run
+accuracy notice; Sui, Custom ROM, Xposed Modules and
+experimental heap residue checks.
+Fixed: Frida Port (needs INTERNET, used only for 127.0.0.1;
+the app never contacts a server).
+New: TEE and bootloader details inside Hardware Key
+Attestation and Verified Boot; System Properties, Kernel
+String, Process Context, Build Spoofing checks.
+New: English/Albanian switch.

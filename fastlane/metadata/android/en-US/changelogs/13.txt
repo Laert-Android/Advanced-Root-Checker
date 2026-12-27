@@ -1,8 +1,11 @@
 Advanced Root Checker v3.7
 
-New: expand Hardware Key Attestation and Verified Boot to
-see TEE and bootloader details from a real Key Attestation
-(security level, boot state, patch levels, certificate chain).
-New: tap any check to see how it was done and the exact
-result.
-New: Settings button with English/Albanian language switch.
+New: first-run notice that the checks are not 100% accurate.
+New: export a full report (save or share).
+New: Sui, Custom ROM, Xposed Modules and experimental Zygote
+Heap Residue checks (Xposed Modules needs permission to see
+installed apps; the list never leaves your device).
+New: TEE and bootloader details inside Hardware Key
+Attestation and Verified Boot; System Properties, Kernel
+String, Process Context and Build Spoofing checks.
+New: English/Albanian switch.

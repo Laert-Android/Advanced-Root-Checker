@@ -1,1 +1,1 @@
-Offline root detection. No ads, no tracking, no internet permission.
+Offline root detection. No ads, no tracking, never contacts a server.

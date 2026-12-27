@@ -25,6 +25,11 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
+import android.widget.Toast;
+import java.io.OutputStream;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 import android.widget.TextView;
 
 public class RootCheckerActivity extends Activity {
@@ -33,6 +38,12 @@ public class RootCheckerActivity extends Activity {
     private LinearLayout deviceInfoLayout;
     private LinearLayout tamperLayout;
     private volatile AttestationInfo lastAttestation;
+    private volatile RootDetector.CheckResult[] lastChecks;
+    private volatile AntiTamper.TamperResult[] lastTamper;
+    private volatile DeviceInfo.InfoItem[] lastDevice;
+    private String pendingReport;
+    private static final int REQ_SAVE_REPORT = 4242;
+    private static final int MENU_EXPORT = 2;
     private LinearLayout historyLayout;
     private TextView summaryTitle;
     private TextView summarySubtitle;
@@ -64,6 +75,7 @@ public class RootCheckerActivity extends Activity {
         prefs = getSharedPreferences("scan_history", Context.MODE_PRIVATE);
         buildUI();
         loadTamperAndDeviceInfoInBackground();
+        showAccuracyNoticeIfFirstRun();
     }
 
     private void buildUI() {
@@ -211,6 +223,7 @@ public class RootCheckerActivity extends Activity {
         root.addView(makeDivider(Lang.t("ANTI-TAMPER CHECKS")));
         root.addView(spacer(12));
 
+// Show anti tamper hint
         TextView tamperHint = new TextView(this);
         tamperHint.setText(Lang.t("Checks if this app is being hooked or modified") + "\n"
             + Lang.t("Tap a check to see how it was done and the exact result"));
@@ -469,6 +482,8 @@ public class RootCheckerActivity extends Activity {
                 final AntiTamper antiTamper = new AntiTamper();
                 final AntiTamper.TamperResult[] tamperResults = antiTamper.runAllChecks(RootCheckerActivity.this);
                 final DeviceInfo.InfoItem[] deviceItems = DeviceInfo.getDeviceInfo(RootCheckerActivity.this);
+                lastTamper = tamperResults;
+                lastDevice = deviceItems;
 
                 mainHandler.post(new Runnable() {
                     @Override
@@ -570,6 +585,7 @@ public class RootCheckerActivity extends Activity {
                 lastAttestation = AttestationInfo.collect();
                 RootDetector detector = new RootDetector(RootCheckerActivity.this);
                 final RootDetector.CheckResult[] checks = detector.runAllChecks();
+                lastChecks = checks;
                 final int total = checks.length;
                 int rootCount = 0;
 
@@ -600,6 +616,7 @@ public class RootCheckerActivity extends Activity {
                         updateSummary(detected, total, score);
                         saveHistory(detected, total, score);
                         loadHistory();
+                        addExportCard();
                     }
                 });
             }
@@ -673,7 +690,7 @@ public class RootCheckerActivity extends Activity {
         card.addView(chevron);
 
         final LinearLayout body = buildCheckBody(check.name, check.detail,
-            check.explanation, check.detected, check.severity, RED_FAIL);
+            check.explanation, check.detected, check.severity, RED_FAIL, check.rows);
         body.setVisibility(View.GONE);
 
         LinearLayout wrapper = new LinearLayout(this);
@@ -713,7 +730,10 @@ public class RootCheckerActivity extends Activity {
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        MenuItem item = menu.add(0, MENU_SETTINGS, 0, Lang.t("Settings"));
+        MenuItem export = menu.add(0, MENU_EXPORT, 0, Lang.t("Export report"));
+        export.setIcon(android.R.drawable.ic_menu_save);
+        export.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        MenuItem item = menu.add(0, MENU_SETTINGS, 1, Lang.t("Settings"));
         item.setIcon(android.R.drawable.ic_menu_preferences);
         item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         return true;
@@ -721,11 +741,155 @@ public class RootCheckerActivity extends Activity {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == MENU_EXPORT) {
+            exportReport();
+            return true;
+        }
         if (item.getItemId() == MENU_SETTINGS) {
             showSettingsDialog();
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void addExportCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(16), dp(14), dp(16), dp(14));
+        setRoundedBg(card, BG_CARD, 14);
+
+        TextView icon = new TextView(this);
+        icon.setText("\u2193");
+        icon.setTextColor(TEAL_PRIMARY);
+        icon.setTextSize(20f);
+        icon.setTypeface(Typeface.DEFAULT_BOLD);
+        icon.setPadding(0, 0, dp(12), 0);
+        card.addView(icon);
+
+        TextView label = new TextView(this);
+        label.setText(Lang.t("Tap to export full report"));
+        label.setTextColor(TEXT_PRIMARY);
+        label.setTextSize(14f);
+        card.addView(label, new LinearLayout.LayoutParams(
+            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView arrow = new TextView(this);
+        arrow.setText("\u203A");
+        arrow.setTextColor(TEXT_SEC);
+        arrow.setTextSize(22f);
+        card.addView(arrow);
+
+        card.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                exportReport();
+            }
+        });
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, dp(4), 0, dp(8));
+        resultsLayout.addView(card, lp);
+    }
+
+    private void exportReport() {
+        RootDetector.CheckResult[] checks = lastChecks;
+        if (checks == null) {
+            Toast.makeText(this, Lang.t("Run a scan first to create a report"),
+                Toast.LENGTH_LONG).show();
+            return;
+        }
+        final String report = ReportBuilder.build(this, checks, lastTamper, lastDevice,
+            lastAttestation);
+        final String fileName = "AdvancedRootChecker-report-"
+            + new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date()) + ".txt";
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle(Lang.t("Export report"));
+        builder.setItems(new String[]{Lang.t("Save as file"), Lang.t("Share")},
+            new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface dialog, int which) {
+                    if (which == 0) {
+                        pendingReport = report;
+                        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                        intent.addCategory(Intent.CATEGORY_OPENABLE);
+                        intent.setType("text/plain");
+                        intent.putExtra(Intent.EXTRA_TITLE, fileName);
+                        try {
+                            startActivityForResult(intent, REQ_SAVE_REPORT);
+                        } catch (Exception e) {
+                            Toast.makeText(RootCheckerActivity.this,
+                                Lang.t("No app is available to save the file"),
+                                Toast.LENGTH_LONG).show();
+                        }
+                    } else {
+                        Intent send = new Intent(Intent.ACTION_SEND);
+                        send.setType("text/plain");
+                        send.putExtra(Intent.EXTRA_SUBJECT, fileName);
+                        send.putExtra(Intent.EXTRA_TEXT, report);
+                        startActivity(Intent.createChooser(send, Lang.t("Share via")));
+                    }
+                }
+            });
+        builder.setNegativeButton(Lang.t("Close"), null);
+        builder.show();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_SAVE_REPORT) return;
+        if (resultCode == RESULT_OK && data != null && data.getData() != null
+                && pendingReport != null) {
+            try {
+                OutputStream os = getContentResolver().openOutputStream(data.getData());
+                os.write(pendingReport.getBytes("UTF-8"));
+                os.close();
+                Toast.makeText(this, Lang.t("Report saved"), Toast.LENGTH_LONG).show();
+            } catch (Exception e) {
+                Toast.makeText(this, Lang.t("Could not save the report"),
+                    Toast.LENGTH_LONG).show();
+            }
+        }
+        pendingReport = null;
+    }
+
+    private static final String NOTICE_PREFS = "settings";
+    private static final String NOTICE_KEY = "accuracy_notice_seen";
+
+    private void showAccuracyNoticeIfFirstRun() {
+        if (getSharedPreferences(NOTICE_PREFS, Context.MODE_PRIVATE)
+                .getBoolean(NOTICE_KEY, false)) {
+            return;
+        }
+        showAccuracyNotice(true);
+    }
+
+    private void showAccuracyNotice(final boolean firstRun) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle(Lang.t("Important: please read"));
+        builder.setMessage(Lang.t(
+            "Advanced Root Checker is not 100% accurate.\n\n" +
+            "Each check looks for one kind of sign, such as a file, a setting or a trace left by a tool. " +
+            "These signs are clues, not proof. That is why \"Detected\" does not always mean your phone has real root.\n\n" +
+            "For example, a custom ROM, an unlocked bootloader, developer options, ADB or an Xposed module " +
+            "can be flagged even when the phone is not rooted.\n\n" +
+            "The opposite is also true. Tools that hide root can slip past the checks, so a clean result " +
+            "does not prove the phone is safe.\n\n" +
+            "Look at how many checks were flagged and how serious they are (Low, Medium, High), " +
+            "and tap a check to see how it was done."));
+        builder.setCancelable(!firstRun);
+        builder.setPositiveButton(Lang.t(firstRun ? "I understand" : "OK"),
+            new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface dialog, int which) {
+                    if (firstRun) {
+                        getSharedPreferences(NOTICE_PREFS, Context.MODE_PRIVATE)
+                            .edit().putBoolean(NOTICE_KEY, true).apply();
+                    }
+                }
+            });
+        builder.show();
     }
 
     private void showSettingsDialog() {
@@ -741,6 +905,12 @@ public class RootCheckerActivity extends Activity {
                         Lang.set(RootCheckerActivity.this, albanian);
                         recreate();
                     }
+                }
+            });
+        builder.setNeutralButton(Lang.t("About accuracy"),
+            new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface dialog, int which) {
+                    showAccuracyNotice(false);
                 }
             });
         builder.setNegativeButton(Lang.t("Close"), null);
@@ -1310,7 +1480,7 @@ public class RootCheckerActivity extends Activity {
         card.addView(chevron);
 
         final LinearLayout body = buildCheckBody(result.name, result.detail,
-                null, result.detected, result.severity, ORANGE_WARN);
+                null, result.detected, result.severity, ORANGE_WARN, null);
         body.setVisibility(View.GONE);
 
         LinearLayout wrapper = new LinearLayout(this);
@@ -1335,7 +1505,8 @@ public class RootCheckerActivity extends Activity {
     }
 
     private LinearLayout buildCheckBody(String name, String detail, String explanation,
-                                        boolean detected, Severity sev, int detectedColor) {
+                                        boolean detected, Severity sev, int detectedColor,
+                                        java.util.List<RootDetector.CheckResult.Row> rows) {
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
         body.setPadding(dp(12), 0, dp(12), dp(12));
@@ -1347,6 +1518,24 @@ public class RootCheckerActivity extends Activity {
             addKv(res, Lang.t("Severity"), Lang.t(sev.name()), severityColor(sev));
         }
         addParagraph(res, Lang.t(detail));
+
+        if (rows != null && !rows.isEmpty()) {
+            LinearLayout det = newSection(body, Lang.t("Details"));
+            for (int i = 0; i < rows.size(); i++) {
+                RootDetector.CheckResult.Row r = rows.get(i);
+                String label = Lang.t(r.label);
+                String value = Lang.t(r.value);
+                if (r.status == RootDetector.CheckResult.Row.NEUTRAL) {
+                    addKv(det, label, value, TEXT_PRIMARY);
+                } else if (r.status == RootDetector.CheckResult.Row.OK) {
+                    addKv(det, "\u2713  " + label, value, GREEN_PASS);
+                } else if (r.status == RootDetector.CheckResult.Row.WARN) {
+                    addKv(det, "!  " + label, value, ORANGE_WARN);
+                } else {
+                    addKv(det, "\u2715  " + label, value, RED_FAIL);
+                }
+            }
+        }
 
         String how = CheckDocs.howItWorks(name);
         LinearLayout h = newSection(body, Lang.t("How this check was done"));
