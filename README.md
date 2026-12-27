@@ -102,7 +102,7 @@ Privacy section of this README.
 Removed the Billing Hijack Check (it added little value in practice).
 
 Other
-36 root checks, 18 anti-tamper checks total.
+45 root checks, 18 anti-tamper checks total.
 
 **Version 3.5**
 
@@ -132,7 +132,7 @@ checks are marked High; soft heuristics like the virtualization check
 are marked Low.
 
 Other
-37 root checks, 18 anti-tamper checks total.
+45 root checks, 18 anti-tamper checks total.
 Removed temporary install/signature diagnostics added during v3.4
 debugging.
 
@@ -283,7 +283,7 @@ Native capability check
 
 **Version 1.0**
 - Initial release
-  - 34 root detection checks
+  - 45 root detection checks
 
 ---
 
@@ -412,7 +412,7 @@ Native capability check
 
 ## Build from Source
 
-### Build on Android with Termux
+### Build on Android with Termux (old not reccomended).
 
 **Step 1 - Install Termux from F-Droid (not Play Store)**
 
@@ -541,10 +541,6 @@ app/build/outputs/apk/debug/app-debug.apk
 **Step 8 - Run on a connected device**
 Connect your Android phone via USB with USB debugging enabled, then click the green Run button
 
-### GitHub Actions
-
-The repository includes a workflow (`.github/workflows/build.yml`). Every push builds a debug APK. Pushing a tag such as `v3.8` builds, signs and publishes a release APK. For the signed release, add these repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. Never commit your keystore.
-
 ---
 
 ## Privacy
@@ -554,7 +550,6 @@ The repository includes a workflow (`.github/workflows/build.yml`). Every push b
 - No analytics or tracking
 - No data collection of any kind
 - All checks run locally on device
-- The QUERY_ALL_PACKAGES permission is used only to read the metadata of installed apps on the device, to find Xposed modules. The list is never stored or sent anywhere
 
 ---
 
@@ -563,7 +558,7 @@ The repository includes a workflow (`.github/workflows/build.yml`). Every push b
 - [GitHub Releases](https://github.com/Laert-Android/Advanced-Root-Checker/releases)
 - [SourceForge](https://sourceforge.net/projects/advanced-root-checker)
 - [XDA Forums](https://xdaforums.com/t/advanced-root-checker-free-open-source-root-detection-app-no-ads-no-tracking-17-checks.4791052/)
-- [Appteka](https://appteka.store/app/df9r306774)
+- [Appteka](https://appteka.store/app/2cfr354295)
 - F-Droid (submission pending)
 
 ## Community
