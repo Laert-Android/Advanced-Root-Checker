@@ -557,7 +557,7 @@ Connect your Android phone via USB with USB debugging enabled, then click the gr
 
 - [GitHub Releases](https://github.com/Laert-Android/Advanced-Root-Checker/releases)
 - [SourceForge](https://sourceforge.net/projects/advanced-root-checker)
-- [XDA Forums](https://xdaforums.com/t/advanced-root-checker-free-open-source-root-detection-app-no-ads-no-tracking-17-checks.4791052/)
+- [XDA Forums](https://xdaforums.com/t/advanced-root-checker-free-open-source-root-detection-app-no-ads-no-tracking-36-checks.4791052/#post-90620793)
 - [Appteka](https://appteka.store/app/2cfr354295)
 - F-Droid (submission pending)
 
